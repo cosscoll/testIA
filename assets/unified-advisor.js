@@ -8,16 +8,17 @@
  const PRODUCTS = Object.fromEntries(catalogue.map(p=>[p.id,{
   title:p.title,
   href:new URL(deepLinks[p.id]?.page || ('produit.html?id='+encodeURIComponent(p.id)),siteRoot).href,
-  status:p.status, type:p.type, description:p.short
+  status:p.status, type:p.type, description:p.short,
+  workshop:new URL('atelier-produit.html?id='+encodeURIComponent(p.id),siteRoot).href
  }]));
  const API = new URL('api/chat',siteRoot).href;
  const root=document.createElement('div');
  root.className='product-guide';root.id='productGuide';
  root.innerHTML=[
   '<button class="product-guide-toggle" id="productGuideToggle" type="button" aria-controls="productGuidePanel" aria-expanded="false">',
-    '<span class="product-guide-spark" aria-hidden="true">✳</span><span>Conseiller IA</span></button>',
-  '<section class="product-guide-panel" id="productGuidePanel" aria-label="Conseiller IA pour les packs procédures, banques d’outils et formations" hidden>',
-  '<div class="product-guide-header"><div><strong>Conseiller IA</strong><span id="productGuideStatus" role="status">Packs · Banques d’outils · Formations</span></div>',
+    '<span class="product-guide-spark" aria-hidden="true">✳</span><span>Yahya · Assistant IA</span></button>',
+  '<section class="product-guide-panel" id="productGuidePanel" aria-label="Yahya, assistant IA pour les packs procédures, banques d’outils et formations" hidden>',
+  '<div class="product-guide-header"><div><strong>Yahya — Assistant IA</strong><span id="productGuideStatus" role="status">Packs · Banques d’outils · Formations</span></div>',
   '<div class="product-guide-header-actions"><button type="button" id="productGuideReset" aria-label="Recommencer la conversation" title="Recommencer">↺</button>',
   '<button type="button" id="productGuideClose" aria-label="Fermer le guide" title="Fermer">×</button></div></div>',
   '<div class="product-guide-alternative" id="productGuideAlternative" hidden><p>Le modèle IA gratuit n’est pas disponible pour le moment. Aucune réponse simulée ou payante ne sera utilisée.</p><div><a href="'+new URL('guide.html',siteRoot).href+'">Trouver une offre sans IA ↗</a><a href="'+new URL('catalogue.html',siteRoot).href+'">Parcourir les 11 offres ↗</a><button type="button" id="productGuideRecheck">Réessayer la vérification</button></div></div>',
@@ -38,7 +39,7 @@
  form=$('productGuideForm'),input=$('productGuideInput'),consent=$('productGuideConsent'),
  send=$('productGuideSend'),status=$('productGuideStatus'),
  alternative=$('productGuideAlternative'),recheck=$('productGuideRecheck');
- let history=[],pending=false,controller=null,healthChecked=false,checkedAt=0,canSend=false;
+ let history=[],pending=false,controller=null,healthChecked=false,checking=false,checkedAt=0,canSend=false;
  const make=(tag,cls,text)=>{
   const el=document.createElement(tag);
   if(cls)el.className=cls;
@@ -64,12 +65,13 @@
   }
  };
  const card=product=>{
-  const p=PRODUCTS[product?.id];
+  const p=Object.hasOwn(PRODUCTS,product?.id)?PRODUCTS[product.id]:null;
   if(!p)return;
   const el=make('div','product-guide-result');
   el.appendChild(make('strong',null,p.title));
   el.appendChild(make('small',null,p.status||'En préparation'));
-  const a=make('a',null,'Voir cette offre →');a.href=p.href;el.appendChild(a);messages.appendChild(el);
+  const a=make('a',null,'Voir cette offre →');a.href=p.href;el.appendChild(a);
+  const trial=make('a',null,'Essayer l’atelier gratuit →');trial.href=p.workshop;el.appendChild(trial);messages.appendChild(el);
  };
  const syncControls=()=>{
   const disabled=pending||!canSend;
@@ -79,9 +81,9 @@
  };
  const setBusy=value=>{pending=value;syncControls();};
  const getAvailable=async(force=false)=>{
-  if(pending)return;
+  if(pending||checking)return;
   if(!force&&healthChecked&&Date.now()-checkedAt<120000)return;
-  healthChecked=true;checkedAt=Date.now();canSend=false;
+  checking=true;healthChecked=true;checkedAt=Date.now();canSend=false;recheck.disabled=true;
   setStatus('Vérification du modèle gratuit…');syncControls();
   try{
    const r=await fetch(API,{method:'GET',mode:'cors',cache:'no-store'});
@@ -89,6 +91,7 @@
    canSend=Boolean(r.ok&&data.ready===true&&data.freeModelOnly===true);
    setStatus(canSend?'IA générative gratuite disponible':data.reason==='free_model_unavailable'?'Modèle gratuit indisponible actuellement':'Conseiller IA non configuré actuellement');
   }catch{setStatus('Connexion au conseiller IA indisponible');}
+  finally{checking=false;recheck.disabled=false;}
   const hadFocusInsideFallback=alternative.contains(document.activeElement);
   syncControls();
   if(!panel.hidden && canSend && hadFocusInsideFallback)input.focus();
@@ -97,7 +100,7 @@
   if(controller){controller.abort();controller=null;}
   history=[];messages.replaceChildren();
   setBusy(false);
-  bubble('Bonjour ! Je peux vous aider à choisir entre un pack de procédures, une banque d’outils IA ou une formation. Quel est votre objectif ?','bot');
+  bubble('Bonjour, je suis Yahya. Je peux vous aider à choisir entre un pack de procédures, une banque d’outils IA ou une formation. Quel est votre objectif ?','bot');
   showPresets();syncControls();
  };
  const sendMessage=async text=>{
@@ -106,19 +109,20 @@
   if(!canSend){setStatus('Modèle gratuit indisponible : utilisez le catalogue ou réessayez.');return;}
   if(!consent.checked){setStatus('Cochez l’accord d’envoi à l’IA pour commencer.');consent.focus();return;}
   bubble(value,'user');input.value='';
-  const payload={messages:[...history,{role:'user',content:value}],page:location.pathname};
-  controller=new AbortController();setBusy(true);
+  const payload={messages:[...history,{role:'user',content:value}],page:location.pathname+(location.pathname.endsWith('/produit.html')&&catalogue.some(p=>p.id===new URLSearchParams(location.search).get('id'))?'?id='+encodeURIComponent(new URLSearchParams(location.search).get('id')):'')};
+  const request=new AbortController();controller=request;setBusy(true);
   setStatus('L’IA prépare une réponse…');
   const indicator=bubble('L’IA réfléchit…','bot');indicator.classList.add('product-guide-thinking');
   try{
-   const timer=setTimeout(()=>controller?.abort(),26000);
+   const timer=setTimeout(()=>request.abort(),26000);
    let response,data;
    try{
     response=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',
      headers:{'Content-Type':'application/json'},
-     body:JSON.stringify(payload),signal:controller.signal});
+     body:JSON.stringify(payload),signal:request.signal});
     data=await response.json();
    }finally{clearTimeout(timer);}
+   if(controller!==request)return;
    if(!response.ok||!data||typeof data.reply!=='string'||!data.reply.trim()){
     const code=data?.error||'';
     if(response.status===429)throw new Error('Le modèle reçoit trop de demandes. Réessayez plus tard.');
@@ -134,16 +138,18 @@
    setStatus('Réponse générée par IA');
   }catch(err){
    indicator.remove();
+   if(controller!==request)return;
+   input.value=value;
    bubble(err?.name==='AbortError'?'La réponse a pris trop de temps. Réessayez.':
     err instanceof Error&&/trop de demandes|n.est pas encore configuré|attend l.activation|momentanément indisponible|modèle gratuit est indisponible/.test(err.message)?err.message:
     'Connexion à l’IA impossible pour le moment. Réessayez.','bot');
    setStatus('IA momentanément indisponible');
   }finally{
-   controller=null;setBusy(false);input.focus();messages.scrollTop=messages.scrollHeight;
+   if(controller===request){controller=null;setBusy(false);if(!panel.hidden)input.focus();messages.scrollTop=messages.scrollHeight;}
   }
  };
  const open=value=>{
-  if(!value&&controller){controller.abort();controller=null;}
+  if(!value&&controller){controller.abort();controller=null;messages.querySelectorAll('.product-guide-thinking').forEach(el=>el.remove());setBusy(false);}
   panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));
   if(value){getAvailable();if(canSend)input.focus();else recheck.focus();}else toggle.focus();
  };
