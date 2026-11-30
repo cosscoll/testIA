@@ -5,7 +5,7 @@ function evaluateRotation(s){
  const depart=parse(s.depart),arrival=parse(s.arrival),duration=Number(s.duration),buffer=Number(s.buffer);
  const errors=[];
  if(!Number.isFinite(depart)||!Number.isFinite(arrival)||arrival<=depart)errors.push('Les heures doivent décrire une rotation sur la même journée, avec arrivée après départ.');
- if(!Number.isInteger(duration)||duration<15||duration>480||!Number.isInteger(buffer)||buffer<0||buffer>120)errors.push('Durée de prestation : 15 à 480 min ; marge : 0 à 120 min.');
+ if(String(s.duration??'').trim()===''||String(s.buffer??'').trim()===''||!Number.isInteger(duration)||duration<15||duration>480||!Number.isInteger(buffer)||buffer<0||buffer>120)errors.push('Durée de prestation : 15 à 480 min ; marge : 0 à 120 min.');
  if(errors.length)return {status:'Invalide',available:null,remaining:null,alerts:errors};
  const available=arrival-depart,remaining=available-duration-buffer;
  if(remaining<0)errors.push('Créneau insuffisant : replanifier avec le coordinateur.');
