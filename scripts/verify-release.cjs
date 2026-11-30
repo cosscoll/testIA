@@ -20,7 +20,8 @@ const tests=[
  'tests/vault-offer.cjs',
  'tests/chat-contract.cjs',
  'tests/account-contract.cjs',
- 'tests/payment-contract.cjs'
+ 'tests/payment-contract.cjs',
+ 'tests/delivery-contract.cjs'
 ];
 for(const file of tests){
  console.log('\n> '+file);
