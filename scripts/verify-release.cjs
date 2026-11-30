@@ -18,7 +18,9 @@ const tests=[
  'tests/beta-readiness.cjs',
  'tests/product-depth.cjs',
  'tests/vault-offer.cjs',
- 'tests/chat-contract.cjs'
+ 'tests/chat-contract.cjs',
+ 'tests/account-contract.cjs',
+ 'tests/payment-contract.cjs'
 ];
 for(const file of tests){
  console.log('\n> '+file);
