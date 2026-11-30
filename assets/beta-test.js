@@ -34,14 +34,17 @@ function update(){
  $('beta-progress').value=n;
  $('beta-copy').disabled=n===0;$('beta-export').disabled=n===0;
  output.value=result();
+ status.textContent=n===0?'Évaluez au moins une mission pour exporter un retour.':'Compte rendu prêt à copier ou télécharger. Aucun envoi automatique.';
 }
 form.addEventListener('submit',event=>event.preventDefault());
 form.addEventListener('input',update);
 form.addEventListener('change',update);
+// Les missions sont dans une section sœur du formulaire : leurs événements ne remontent pas vers lui.
+selects.forEach(select=>select.addEventListener('change',update));
 $('beta-copy').addEventListener('click',async()=>{
  if($('beta-copy').disabled)return;
  try{await navigator.clipboard.writeText(result());status.textContent='Compte rendu copié. Transmettez-le par le canal privé convenu.';}
- catch{output.focus();output.select();status.textContent='Texte sélectionné : Ctrl+C ou Cmd+C.';}
+ catch{const details=output.closest('details');if(details)details.open=true;output.focus();output.select();status.textContent='Texte sélectionné : Ctrl+C ou Cmd+C.';}
 });
 $('beta-export').addEventListener('click',()=>{
  if($('beta-export').disabled)return;
