@@ -15,11 +15,11 @@ function run(v){
   if(v.scenario==='timeout-written'||v.scenario==='lookup-failed')records++;
   log.push('Première tentative : réponse 504. Résultat non confirmé.');
   if(!v.verify){
-   attempts++;records++;log.push('Relance immédiate sans vérifier le résultat distant.');status=records>1?'Doublon créé':'Résultat non vérifié';
+   attempts++;if(!v.key||records===0)records++;log.push('Relance immédiate sans vérifier le résultat distant.');if(v.key)log.push('La garantie d’unicité simulée empêche un doublon, mais le résultat n’est pas vérifié.');status=records>1?'Doublon créé':'Résultat non vérifié';
   }else if(v.scenario==='lookup-failed'){
    log.push('Lecture distante indisponible : état inconnu.');
    if(v.pause){status='Reprise suspendue';log.push('Aucune relance : transmettre au responsable.');}
-   else{attempts++;records++;status='Doublon créé';log.push('Relance malgré l’état inconnu.');}
+   else{attempts++;if(!v.key)records++;status=records>1?'Doublon créé':'Résultat non vérifié';log.push('Relance malgré l’état inconnu.');if(v.key)log.push('Unicité simulée préservée, mais état distant toujours non confirmé.');}
   }else if(records===1){
    status='Écriture retrouvée';log.push('Lecture distante : DEMO-001 existe. Aucune nouvelle création.');
   }else if(!v.key){
