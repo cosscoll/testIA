@@ -218,6 +218,7 @@
     const directWorkshop=(typeof deep.demo==='string'&&/^\.\/univers\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html$/i.test(deep.demo))
      ?deep.demo:'./atelier-produit.html?id='+encodeURIComponent(p.id);
     addLink(actions,directWorkshop,'Accéder à l’atelier sans l’animation 3D ↗','cinema-action cinema-action--ghost');
+    addLink(actions,'./selection.html?produit='+encodeURIComponent(p.id),'Préparer ma sélection ↗','cinema-action cinema-action--ghost');
     const facts=node('dl','cinema-quickfacts');
     for(const [label,value] of [['Disponibilité',p.status],['Format',p.detail]]){
       const item=node('div','cinema-quickfact');
