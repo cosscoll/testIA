@@ -44,6 +44,14 @@ CREATE TABLE commerce_resources (
   status TEXT NOT NULL CHECK (status IN ('draft','ready','withdrawn')),
   UNIQUE (product_id,version,id)
 );
+-- Record only reconciled events in the same transaction as order/grant changes.
+-- The eventual provider adapter must bind each event to the configured account and mode.
+CREATE TABLE commerce_payment_events (
+  event_id TEXT PRIMARY KEY NOT NULL CHECK (length(trim(event_id)) > 0),
+  order_id TEXT NOT NULL REFERENCES commerce_orders(id),
+  outcome TEXT NOT NULL CHECK (outcome IN ('grant','revoke','no_change','terminal')),
+  processed_at_ms BIGINT NOT NULL CHECK (processed_at_ms > 0)
+);
 CREATE INDEX commerce_grants_customer_product ON commerce_grants(customer_id,product_id);
 -- Server-only read; bind identity_subject, resource id, and trusted clock.
 -- No public access or signed URL issuance is implemented by this model.
