@@ -14,6 +14,8 @@
 <script defer src="../../../assets/data.js"></script>
 <script defer src="../assets/message-studio.js"></script>
 <script defer src="../../../assets/unified-advisor.js"></script>
+<style>#communication-kit{margin-top:24px;scroll-margin-top:90px}.kit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}.kit-output{display:grid;gap:8px;min-width:0}.kit-output label{font-size:14px;font-weight:750}.kit-output textarea{width:100%;box-sizing:border-box;min-height:230px;resize:vertical}.kit-output small{font-size:12px;color:#52525b}#kit-manual[hidden]{display:none!important}@media(max-width:850px){.kit-grid{grid-template-columns:1fr}.kit-output textarea{min-height:170px}}</style>
+<script defer src="../assets/communication-kit.js"></script>
 </head>
 <body class="obscure-pop message-studio-page">
 <div class="ti-shell" role="navigation" aria-label="Navigation de la plateforme">
@@ -29,6 +31,7 @@
 <h1 class="msg-title">Un message clair.<br><em>Sans page blanche.</em></h1>
 <p class="msg-lead">Préparez votre e-mail, une relance, une publication ou un texte de présentation à partir d'un brief simple. Modifiez le résultat, vérifiez les faits, puis copiez-le ou exportez-le.</p>
 <p class="msg-note">Les exemples sont fictifs. L’atelier utilise des modèles locaux, <strong>pas une IA générative</strong> : aucune donnée n'est envoyée à un serveur, aucun compte ni abonnement requis. Rien n'est publié automatiquement.</p>
+<p><a class="msg-back" href="#communication-kit">Créer un kit de communication multicanal ↘</a></p>
 <div class="msg-examples" role="group" aria-label="Choisir un exemple de travail">
 <strong>Partir d'un exemple :</strong>
 <button class="msg-example" type="button" data-example="atelier" aria-pressed="true">Commerce de quartier</button>
@@ -89,6 +92,7 @@
 </div>
 </section>
 </div>
+<section class="msg-panel" id="communication-kit" aria-labelledby="kit-title"><p class="msg-kicker">APERÇU GRATUIT / COMMUNICATION MULTICANAL</p><h2 id="kit-title">Une offre, trois supports cohérents.</h2><p>Transformez le brief saisi plus haut en trois brouillons complémentaires, puis adaptez chaque texte à son canal. Les modèles utilisent uniquement votre brief, sans IA connectée ni publication.</p><button type="button" class="msg-button primary" id="kit-generate">Créer ou actualiser les trois brouillons</button><p id="kit-state" class="msg-status" role="status"></p><div class="kit-grid"><div class="kit-output"><label for="kit-email">E-mail de présentation</label><textarea id="kit-email" rows="10" class="msg-output" spellcheck="true"></textarea><small id="kit-count-email">0 mots</small></div><div class="kit-output"><label for="kit-post">Publication réseau social</label><textarea id="kit-post" rows="10" class="msg-output" spellcheck="true"></textarea><small id="kit-count-post">0 mots</small></div><div class="kit-output"><label for="kit-web">Présentation site web</label><textarea id="kit-web" rows="10" class="msg-output" spellcheck="true"></textarea><small id="kit-count-web">0 mots</small></div></div><div class="msg-actions"><button type="button" class="msg-button primary" id="kit-copy" disabled>Copier le kit complet</button><button type="button" class="msg-button" id="kit-download" disabled>Télécharger le kit .txt</button></div><p id="kit-feedback" class="msg-status" role="status">Relisez les trois supports, vérifiez les faits et adaptez-les à chaque destinataire avant diffusion.</p><textarea id="kit-manual" class="msg-output" rows="8" readonly hidden aria-label="Kit à copier manuellement"></textarea><noscript><p>La génération locale nécessite JavaScript.</p></noscript></section>
 <div class="msg-footer">Exemple public de Studio IA · Banque Rédaction en préparation · <a href="../pack-redaction.html">Découvrir la collection</a> · <a href="../../../catalogue.html?type=outils">Toutes les banques</a></div>
 </div></main>
 <footer class="ti-footer"><a href="../../../index.html">studio/IA</a><small>DÉMONSTRATION GRATUITE · AUCUNE VENTE ACTIVE</small><div class="ti-foot-links"><a href="../../../catalogue.html?type=outils">Les banques</a><a href="../../../contact.html">Contact</a></div></footer>
