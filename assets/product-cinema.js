@@ -140,10 +140,23 @@
   card.style.transform=reduced?'none':'translate3d(0,'+lift.toFixed(1)+'px,0) scale('+scale.toFixed(3)+') rotateX('+(-17*(1-eased)).toFixed(1)+'deg)';
   card.dataset.visible=String(reveal>.02);
   const accessible=reveal>.96;
-  card.inert=!accessible;
-  card.setAttribute('aria-hidden',String(!accessible));
+  const copy=vault.querySelector?.('.cinema-vault__copy');
+  // Conserver les liens statiques jusqu'à ce que le module soit réellement utilisable.
+  const focusInCopy=copy?.contains(document.activeElement);
+  const focusInCard=card.contains?.(document.activeElement);
+  if(accessible){
+   card.inert=false;
+   card.setAttribute('aria-hidden','false');
+   if(focusInCopy)$('vaultOfferPrimary')?.focus({preventScroll:true});
+  }else{
+   if(copy){copy.inert=false;copy.removeAttribute('aria-hidden');}
+   if(focusInCard)$('vaultPrimary')?.focus({preventScroll:true});
+   card.inert=true;
+   card.setAttribute('aria-hidden','true');
+  }
+  if(copy){copy.inert=accessible;if(accessible)copy.setAttribute('aria-hidden','true');else copy.removeAttribute('aria-hidden');}
   card.style.pointerEvents=accessible?'auto':'none';
-  vault.dataset.offerRevealed=String(reveal>.58);
+  vault.dataset.offerRevealed=String(accessible);
   // Continuer à annoncer le coffre tant que la carte n'est pas révélée.
   return accessible;
  }
@@ -287,6 +300,11 @@
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('rotation:ready',schedule);
+  const world=$('world');
+  if(world&&typeof MutationObserver==='function'){
+   new MutationObserver(schedule).observe(world,{attributes:true,attributeFilter:['data-engine','data-ready']});
+  }
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',schedule);
   document.addEventListener('visibilitychange',schedule);
   if(location.hash)requestAnimationFrame(schedule);
  });
