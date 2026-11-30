@@ -66,3 +66,16 @@ JOIN commerce_resources r ON r.product_id = g.product_id
 WHERE c.status = 'active' AND g.status = 'active' AND o.status = 'paid'
   AND p.status = 'ready' AND r.status = 'ready'
   AND o.total_minor = (SELECT SUM(i.amount_minor) FROM commerce_order_items i WHERE i.order_id = o.id);
+
+-- Internal audit, append-only privileges to be enforced on the actual database.
+CREATE TABLE commerce_admin_audit (
+  request_id TEXT PRIMARY KEY NOT NULL,
+  actor_subject TEXT NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('withdraw_product','revoke_grant','disable_customer')),
+  target_id TEXT NOT NULL,
+  expected_version INTEGER NOT NULL CHECK (expected_version >= 0),
+  reason TEXT NOT NULL CHECK (length(trim(reason)) BETWEEN 10 AND 500),
+  previous_status TEXT NOT NULL,
+  next_status TEXT NOT NULL,
+  created_at_ms BIGINT NOT NULL CHECK (created_at_ms > 0)
+);
