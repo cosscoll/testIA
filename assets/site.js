@@ -116,6 +116,15 @@
     buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.goal)));
     select('procedures');
   }
+function normalizeSearch(value) {
+  return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
+}
+function matchesSearch(product, family, query) {
+  const terms=normalizeSearch(query).split(' ').filter(Boolean);
+  const aliases={redaction:'mail email e-mail courrier relance',visuels:'graphisme affiche image logo',web:'site internet page web landing page',video:'montage storyboard voix off sous titres',automatisation:'workflow flux de travail',analyse:'comparatif veille sources',conciergerie:'location saisonniere airbnb menage', 'formation-3d':'three js threejs webgl','formation-agents':'assistant chatbot agent personnalise','formation-auto':'workflow automatiser','formation-quotidien':'productivite organisation'};
+  const text=normalizeSearch([product.title,product.short,product.summary,product.audience,product.detail,product.result,...(product.features||[]),family?.label,aliases[product.id]||''].join(' '));
+  return terms.every(term=>text.includes(term));
+}
   function initCatalogue() {
     const grid = document.getElementById('catalogueGrid');
     if (!grid) return;
@@ -125,16 +134,16 @@
     const buttons = [...document.querySelectorAll('[data-filter]')];
     const initial = new URLSearchParams(location.search).get('type');
     let filter = Object.prototype.hasOwnProperty.call(families, initial) ? initial : 'all';
+    count.setAttribute('aria-live','polite');
+    count.setAttribute('aria-atomic','true');
     function render() {
-      const query = (search.value || '').trim().toLocaleLowerCase('fr');
       const filtered = products.filter(p => {
         const matchType = filter === 'all' || p.type === filter;
-        const text = [p.title,p.short,p.summary,p.audience,p.detail,(families[p.type] || {}).label].join(' ').toLocaleLowerCase('fr');
-        return matchType && text.includes(query);
+        return matchType && matchesSearch(p,families[p.type],search.value);
       });
       fillCatalogueCards(grid,filtered);
       empty.hidden = filtered.length !== 0;
-      count.textContent = filtered.length + (filtered.length > 1 ? ' offres' : ' offre');
+      count.textContent = filtered.length + (filtered.length === 1 ? ' offre' : ' offres');
       buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.filter === filter)));
     }
     buttons.forEach(button => button.addEventListener('click', () => {
@@ -148,7 +157,7 @@
     search.addEventListener('input',render);
     window.addEventListener('popstate', () => {
       const value = new URLSearchParams(location.search).get('type');
-      filter = families[value] ? value : 'all';
+      filter = Object.prototype.hasOwnProperty.call(families,value) ? value : 'all';
       render();
     });
     render();
