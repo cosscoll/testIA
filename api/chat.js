@@ -65,13 +65,16 @@ function corsAllowed(req){
 function rateLimit(req){
   const now=Date.now();
   const ip=String(req.headers?.['x-real-ip']||req.headers?.['x-forwarded-for']||'unknown').split(',')[0].slice(0,64);
-  for(const [id,entry] of rates)if(now-entry.start>60_000)rates.delete(id);
-  let entry=rates.get(ip)||{start:now,count:0};
-  if(now-entry.start>60_000)entry={start:now,count:0};
-  entry.count++;rates.set(ip,entry);
-  if(now-globalRate.start>60_000)globalRate={start:now,count:0};
+  if(now-globalRate.start>=60_000)globalRate={start:now,count:0};
+  // Refuser avant toute insertion : une rafale d'adresses distinctes ne doit pas remplir la Map.
+  if(globalRate.count>=60)return false;
   globalRate.count++;
-  return entry.count<=5&&globalRate.count<=60;
+  for(const [id,entry] of rates)if(now-entry.start>=60_000)rates.delete(id);
+  let entry=rates.get(ip)||{start:now,count:0};
+  if(now-entry.start>=60_000)entry={start:now,count:0};
+  if(entry.count>=5)return false;
+  entry.count++;rates.set(ip,entry);
+  return true;
 }
 function respond(res,status,body,origin){
   res.statusCode=status;
@@ -90,8 +93,13 @@ async function freeModelStillFree(){
   const m=Array.isArray(json?.data)?json.data.find(p=>p.id===MODEL):null;
   if(!m||!m.pricing)return false;
   const v=m.pricing;
-  return ['input','output'].every(k=>v[k]!==undefined && v[k]!==null && Number.isFinite(Number(v[k])) && Number(v[k])===0)
-     && ![...(v.input_tiers||[]),...(v.output_tiers||[])].some(p=>Number(p.cost)!==0);
+  // Number(false), Number('') et Number([]) valent zéro : ne jamais accepter ces valeurs.
+  const zero=x=>typeof x==='number'?Number.isFinite(x)&&x===0:typeof x==='string'&&/^0(?:\.0+)?(?:e[+-]?\d+)?$/i.test(x.trim());
+  if(!['input','output'].every(k=>zero(v[k])))return false;
+  for(const k of ['input_tiers','output_tiers']){
+    if(v[k]!==undefined&&(!Array.isArray(v[k])||!v[k].every(p=>p&&zero(p.cost))))return false;
+  }
+  return true;
 }
 // Les simples contrôles d'état sont regroupés pour éviter de solliciter le fournisseur
 // à chaque ouverture du panneau. Cette mémoire n'est jamais utilisée pour les POST :
@@ -129,10 +137,20 @@ async function handler(req,res){
   if(!corsAllowed(req))return respond(res,403,{error:'origin_denied'});
   if(!rateLimit(req))return respond(res,429,{error:'too_many_requests'},origin);
   const size=Number(req.headers?.['content-length']||0);
+  if(!Number.isSafeInteger(size)||size<0)return respond(res,400,{error:'invalid_payload'},origin);
   if(size>9000)return respond(res,413,{error:'too_large'},origin);
+  const media=String(req.headers?.['content-type']||'').split(';')[0].trim().toLowerCase();
+  if(media&&media!=='application/json')return respond(res,415,{error:'invalid_payload'},origin);
   let body=req.body;
-  if(typeof body==='string'){try{body=JSON.parse(body)}catch{return respond(res,400,{error:'invalid_payload'},origin)}}
-  if(!body||typeof body!=='object')return respond(res,400,{error:'invalid_payload'},origin);
+  // Contrôler aussi le corps reçu, même si Content-Length est absent ou inexact.
+  try{
+    const raw=typeof body==='string'?body:JSON.stringify(body);
+    if(typeof raw!=='string')return respond(res,400,{error:'invalid_payload'},origin);
+    let bytes=0;
+    for(const c of raw){const n=c.codePointAt(0);bytes+=n<128?1:n<2048?2:n<65536?3:4;if(bytes>9000)return respond(res,413,{error:'too_large'},origin);}
+    if(typeof body==='string')body=JSON.parse(body);
+  }catch{return respond(res,400,{error:'invalid_payload'},origin)}
+  if(!body||typeof body!=='object'||Array.isArray(body))return respond(res,400,{error:'invalid_payload'},origin);
   const messages=validateMessages(body.messages);
   if(!messages)return respond(res,400,{error:'invalid_conversation'},origin);
   const auth=process.env.AI_GATEWAY_API_KEY||req.headers?.['x-vercel-oidc-token']||process.env.VERCEL_OIDC_TOKEN;
