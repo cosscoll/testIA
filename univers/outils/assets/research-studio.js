@@ -30,14 +30,18 @@ function normalize(raw){
  raw=raw||{};
  const options=(Array.isArray(raw.options)?raw.options:[]).slice(0,4).map(v=>cut(v,75));
  const sources=(Array.isArray(raw.sources)?raw.sources:[]).slice(0,12).map((value,i)=>{
-  const s=value||{},n=Number(s.option);
-  return{id:i+1,option:Number.isInteger(n)&&n>=0&&n<options.length?n:0,
-   title:cut(s.title,110),note:cut(s.note,450),url:cut(s.url,400),date:cut(s.date,10),
+  const s=value||{},n=typeof s.option==='number'?s.option:(typeof s.option==='string'&&/^\d+$/.test(s.option)?Number(s.option):-1);
+  return{id:i+1,option:Number.isInteger(n)&&n>=0&&n<options.length?n:-1,
+   title:cut(s.title,110),note:cut(s.note,450),url:cut(s.url,400),date:cut(s.date,40),
    stance:Object.prototype.hasOwnProperty.call(stances,s.stance)?s.stance:'neutral',
    kind:Object.prototype.hasOwnProperty.call(kinds,s.kind)?s.kind:'unknown',
    checked:s.checked===true};
  });
  return{question:cut(raw.question,220),options,sources};
+}
+function validDate(date){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.startsWith('0000-'))return false;
+ const d=new Date(date+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date;
 }
 function validate(raw){
  const d=normalize(raw),issues=[];
@@ -45,9 +49,10 @@ function validate(raw){
  if(d.options.length<2||d.options.some(o=>o.length<3))issues.push('Nommez au moins deux options.');
  if(new Set(d.options.map(x=>x.toLowerCase())).size!==d.options.length)issues.push('Deux options portent le même nom.');
  if(!d.sources.length)issues.push('Ajoutez au moins une observation.');
+ if(d.sources.some(s=>s.option<0))issues.push('Chaque observation doit être rattachée à une option existante.');
  if(d.sources.some(s=>s.title.length<4||s.note.length<12))issues.push('Complétez le titre et le détail de chaque observation.');
  if(d.sources.some(s=>s.url&&!safeUrl(s.url)))issues.push('Une URL de source est invalide.');
- if(d.sources.some(s=>s.date&&!/^\d{4}-\d{2}-\d{2}$/.test(s.date)))issues.push('Une date doit suivre AAAA-MM-JJ.');
+ if(d.sources.some(s=>s.date&&!validDate(s.date)))issues.push('Indiquez une date réelle au format AAAA-MM-JJ.');
  return{valid:issues.length===0,issues,data:d};
 }
 function compare(raw){
@@ -65,22 +70,24 @@ function quality(raw){
   {ok:m.every(o=>o.items.length>0),label:'Chaque option possède une observation'},
   {ok:m.every(o=>o.no>0),label:'Une objection étudiée pour chaque option'},
   {ok:d.sources.length>0&&d.sources.every(s=>s.url&&safeUrl(s.url)),label:'Des liens valides pour toutes les sources'},
-  {ok:d.sources.length>0&&d.sources.every(s=>s.date),label:'Des dates pour toutes les observations'},
+  {ok:d.sources.length>0&&d.sources.every(s=>s.date&&validDate(s.date)),label:'Des dates pour toutes les observations'},
   {ok:d.sources.length>0&&d.sources.every(s=>s.checked),label:'Sources déclarées consultées par vous'}
  ];
 }
+// Encode user text for Markdown, including HTML and markup metacharacters.
+const mdText=value=>trim(value).replace(/[&<>\\*_{}\[\]()!#|~\u0060]/g,c=>'&#'+c.charCodeAt(0)+';');
 function markdown(raw){
  const v=validate(raw);if(!v.valid)return'';
- const d=v.data,out=['# Studio IA — Synthèse de recherche','','**Question :** '+d.question,'',
+ const d=v.data,out=['# Studio IA — Synthèse de recherche','','**Question :** '+mdText(d.question),'',
   '> Observations saisies manuellement. Aucune source n’est consultée, croisée ou vérifiée automatiquement.',
   '> « Source consultée » désigne une déclaration de l’utilisateur, pas une certification.',''];
  for(const x of compare(d)){
-  out.push('## '+x.name,'','Observations : '+x.items.length+' ; favorables : '+x.yes+' ; contraires : '+x.no+' ; contexte : '+x.neutral+'.',
+  out.push('## '+mdText(x.name),'','Observations : '+x.items.length+' ; favorables : '+x.yes+' ; contraires : '+x.no+' ; contexte : '+x.neutral+'.',
    '**État :** '+x.state+'.','');
-  for(const s of x.items)out.push('- **'+stances[s.stance]+' — '+s.title+'**',
-   '  - Observation : '+s.note,
+  for(const s of x.items)out.push('- **'+stances[s.stance]+' — '+mdText(s.title)+'**',
+   '  - Observation : '+mdText(s.note),
    '  - Origine déclarée : '+kinds[s.kind]+' ; date : '+(s.date||'non indiquée')+' ; consultée par vous : '+(s.checked?'oui':'non'),
-   '  - URL : '+(safeUrl(s.url)||'absente'));
+   '  - URL : '+(safeUrl(s.url)?mdText(safeUrl(s.url)):'absente'));
   out.push('');
  }
  out.push('## Contrôles encore nécessaires','');
@@ -109,7 +116,7 @@ function importJson(txt){
  const v=validate(p);if(!v.valid)throw Error('Informations incomplètes : '+v.issues.join(' '));
  return v.data;
 }
-const core={kinds,stances,presets,normalize,validate,compare,quality,markdown,csv,json,importJson,safeUrl};
+const core={kinds,stances,presets,normalize,validate,compare,quality,markdown,csv,json,importJson,safeUrl,validDate,mdText};
 if(typeof window!=='undefined')window.STUDIO_RESEARCH_CORE=core;
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id);
@@ -129,7 +136,7 @@ function drawOptions(){
  const list=$('ra-options');list.replaceChildren();
  state.options.forEach((value,i)=>{
   const row=node('div','ra-option');row.append(node('b','',String(i+1).padStart(2,'0')));
-  row.append(makeInput('Option '+(i+1),value,v=>{state.options[i]=v;drawSources();report();}));
+  row.append(makeInput('Option '+(i+1),value,v=>{if(state.options[i]!==v){state.options[i]=v;state.sources.forEach(s=>{if(s.option===i)s.checked=false;});drawSources();report();}}));
   const button=node('button','ra-remove','Retirer');button.type='button';button.disabled=state.options.length<=2;
   button.addEventListener('click',()=>{
    if(state.options.length<=2)return;
@@ -142,7 +149,7 @@ function drawOptions(){
  $('ra-add-option').disabled=state.options.length>=4;
  const target=$('ra-new-option');const previous=target.value;target.replaceChildren();
  state.options.forEach((option,i)=>{const o=node('option','',option);o.value=String(i);target.append(o);});
- target.value=Number(previous)<state.options.length?previous:'0';
+ target.value=/^\d+$/.test(previous)&&Number(previous)<state.options.length?previous:'0';
 }
 function drawSources(){
  const list=$('ra-sources');list.replaceChildren();
@@ -153,28 +160,32 @@ function drawSources(){
   remove.addEventListener('click',()=>{state.sources.splice(i,1);state=normalize(state);drawSources();report();});
   h.append(remove);card.append(h);
   const fields=node('div','ra-fields');
+  const a=node('a','ra-link','Consulter le lien');a.target='_blank';a.rel='noopener noreferrer';
+  const updateLink=()=>{const link=safeUrl(state.sources[i].url);a.href=link||'#';a.hidden=!link;};
+  const change=(key,value)=>{const source=state.sources[i];if(source[key]!==value){source[key]=value;source.checked=false;cb.checked=false;updateLink();report();status('Observation modifiée : confirmez de nouveau la consultation.');}};
   for(const [label,key] of [['Titre','title'],['Observation','note'],['URL (facultatif)','url'],['Date AAAA-MM-JJ','date']]){
-   fields.append(makeInput(label,s[key],v=>{state.sources[i][key]=v;report();}));
+   fields.append(makeInput(label,s[key],v=>change(key,v)));
   }
   const optionLabel=node('label','ra-field');optionLabel.append(node('span','','Option'));
-  optionLabel.append(makeSelect(Object.fromEntries(state.options.map((x,j)=>[j,x])),s.option,v=>{state.sources[i].option=Number(v);report();}));fields.append(optionLabel);
+  optionLabel.append(makeSelect(Object.fromEntries(state.options.map((x,j)=>[j,x])),s.option,v=>change('option',Number(v))));fields.append(optionLabel);
   const stanceLabel=node('label','ra-field');stanceLabel.append(node('span','','Position'));
-  stanceLabel.append(makeSelect(stances,s.stance,v=>{state.sources[i].stance=v;report();}));fields.append(stanceLabel);
+  stanceLabel.append(makeSelect(stances,s.stance,v=>change('stance',v)));fields.append(stanceLabel);
   const kindLabel=node('label','ra-field');kindLabel.append(node('span','','Origine déclarée'));
-  kindLabel.append(makeSelect(kinds,s.kind,v=>{state.sources[i].kind=v;report();}));fields.append(kindLabel);
+  kindLabel.append(makeSelect(kinds,s.kind,v=>change('kind',v)));fields.append(kindLabel);
   const checked=node('label','ra-checkline'),cb=node('input');cb.type='checkbox';cb.checked=s.checked;
   cb.addEventListener('change',()=>{state.sources[i].checked=cb.checked;report();});
   checked.append(cb,node('span','','Je déclare avoir consulté cette source'));fields.append(checked);
   card.append(fields);
-  const link=safeUrl(s.url);
-  if(link){const a=node('a','ra-link','Consulter le lien');a.href=link;a.target='_blank';a.rel='noopener noreferrer';card.append(a);}
+  updateLink();card.append(a);
   list.append(card);
  });
  $('ra-source-count').textContent=state.sources.length+' / 12 observations';
  $('ra-add-source').disabled=state.sources.length>=12;
 }
 const current=()=>({...state,question:$('ra-question').value});
+let revision=0;
 function report(){
+ revision++;
  const d=current(),v=validate(d),results=$('ra-results');results.replaceChildren();
  for(const x of compare(d)){
   const card=node('article','ra-result');card.append(node('h3','',x.name),node('p','ra-result-state',x.state));
@@ -193,7 +204,7 @@ function report(){
  for(const id of ['ra-copy','ra-export-md','ra-export-csv','ra-export-json'])$(id).disabled=!v.valid;
 }
 function preset(name){
- const p=presets[name];if(!p)return;state=normalize(p);$('ra-question').value=state.question;
+ if(!Object.prototype.hasOwnProperty.call(presets,name))return;const p=presets[name];state=normalize(p);$('ra-question').value=state.question;
  document.querySelectorAll('[data-ra-example]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.raExample===name)));
  drawOptions();drawSources();report();status('Jeu fictif chargé. Les données ne sont pas vérifiées.');
 }
@@ -220,19 +231,22 @@ $('ra-export-md').addEventListener('click',()=>download('studio-ia-synthese.md',
 $('ra-export-csv').addEventListener('click',()=>download('studio-ia-matrice.csv',csv(current()),'text/csv'));
 $('ra-export-json').addEventListener('click',()=>download('studio-ia-recherche.json',json(current()),'application/json'));
 $('ra-copy').addEventListener('click',async()=>{
+ if(!validate(current()).valid)return;
  const value=$('ra-summary').value;
  if(typeof navigator!=='undefined'&&navigator.clipboard?.writeText){try{await navigator.clipboard.writeText(value);status('Synthèse copiée.');return}catch(_){}}
  $('ra-summary').focus();$('ra-summary').select();status('Texte sélectionné : Ctrl+C ou Cmd+C.');
 });
 $('ra-import').addEventListener('change',async()=>{
  const f=$('ra-import').files?.[0];if(!f)return;
+ const ticket=++revision;$('ra-import').value='';
+ status('Lecture du fichier…');
  try{
   if(f.size>65536)throw Error('Fichier trop volumineux.');
-  state=importJson(await f.text());$('ra-question').value=state.question;drawOptions();drawSources();report();
+  const contents=await f.text();if(ticket!==revision)return;
+  state=importJson(contents);$('ra-question').value=state.question;drawOptions();drawSources();report();
   document.querySelectorAll('[data-ra-example]').forEach(b=>b.setAttribute('aria-pressed','false'));
   status('Matrice réimportée. Vérifiez les informations.');
- }catch(e){status('Import refusé : '+e.message);}
- $('ra-import').value='';
+ }catch(e){if(ticket===revision)status('Import refusé : '+e.message);}
 });
 document.querySelectorAll('[data-ra-example]').forEach(b=>b.addEventListener('click',()=>preset(b.dataset.raExample)));
 preset('contact');

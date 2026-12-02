@@ -55,6 +55,9 @@ check(core.validate({...core.presets.activite,scenes:Array.from({length:8},()=>(
 check(core.normalize({...core.presets.activite,format:'__proto__'}).format==='vertical','Format illégal accepté');
 check(core.json({...core.presets.activite,scenes:[]})==='','Export JSON invalide accepté');
 check(core.subtitles({...core.presets.activite,scenes:[]})==='','Sous-titres invalides exportés');
+const styled={...core.presets.activite,scenes:[{...core.presets.activite.scenes[0],voice:'<b>Bonjour</b> <img src=x> texte'}]};
+const safeSrt=core.subtitles(styled);check(!safeSrt.includes('<b>')&&!safeSrt.includes('<img')&&safeSrt.includes('‹b›'),'Balises SRT non neutralisées');
+check(!core.quality({...core.presets.activite,scenes:[{...core.presets.activite.scenes[0],duration:2,overlay:'A'.repeat(40)}]}).find(x=>x.key==='overlay').ok,'Texte trop rapide non signalé');
 check(core.csv({...core.presets.activite,scenes:[]})==='','CSV invalide exporté');
 try{core.importJson(JSON.stringify({...JSON.parse(core.json(core.presets.activite)),schema:'unknown'}));throw Error('Schéma illégal accepté')}catch(e){check(e.message.includes('Format de storyboard'),'Schéma inconnu rejeté incorrectement')}
 try{core.importJson('x'.repeat(70000));throw Error('Fichier illimité accepté')}catch(e){check(e.message.includes('64 Ko'),'JSON trop volumineux rejeté incorrectement')}
@@ -104,6 +107,13 @@ check(nodes['sb-scene-voice'].textContent.length>2,'Narration événement absent
  nodes['sb-import'].files=[{size:90000,text:async()=>'{bad'}];
  await nodes['sb-import'].events.change();
  check(nodes['sb-status'].textContent.includes('Import refusé'),'Fichier trop volumineux non bloqué');
+ let finish;nodes['sb-import'].files=[{size:4000,text:()=>new Promise(r=>finish=r)}];const pending=nodes['sb-import'].events.change();
+ nodes['sb-title'].value='Nouveau montage après import';nodes['sb-title'].events.input();
+ finish(core.json(core.presets.activite));await pending;check(nodes['sb-title'].value==='Nouveau montage après import','Import tardif écrase montage');
+ let a,b;nodes['sb-import'].files=[{size:4000,text:()=>new Promise(r=>a=r)}];const old=nodes['sb-import'].events.change();
+ nodes['sb-import'].files=[{size:4000,text:()=>new Promise(r=>b=r)}];const recent=nodes['sb-import'].events.change();
+ b(core.json(core.presets.evenement));await recent;a(core.json(core.presets.service));await old;
+ check(nodes['sb-title'].value===core.presets.evenement.title,'Dernier import non prioritaire');
  check(html.includes('storyboard-studio.js')&&html.includes('id="sb-export-srt"'),'HTML non câblé');
  check(css.includes('prefers-reduced-motion'),'Styles mouvement réduit absents');
  check(read('assets/data.js').includes('atelier-video.html'),'Accès produit au storyboard absent');
