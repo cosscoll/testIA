@@ -146,3 +146,6 @@ Ce script **ne fait aucun appel à l’API IA et n’envoie aucune donnée** : i
 
 ## 02/12/2026 — Recette bêta multi-offres
 La page `beta.html` permet de choisir chacune des onze offres et adapte les missions de recherche, essai et page clé/coffre. Le rapport identifie l'offre réellement testée ; le changement de parcours efface le retour uniquement après confirmation en cas de saisies. Aucun envoi, stockage, paiement, ni appel IA requis. `node tests/beta-offers.cjs` complète la recette historique. Les kits privés et la validation humaine restent distincts.
+
+## 02/12/2026 — Durcissement des six ateliers unifiés
+Corrections ciblées des exports et de la validation, sans changement de charte, d'accès payant ni de fournisseur. Voir [recette des six ateliers](docs/RECETTE_ATELIERS_DURCIS_2026-12-02.md). Tests simulés, recette navigateur réelle restante.

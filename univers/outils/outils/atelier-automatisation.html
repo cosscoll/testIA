@@ -1,7 +1,7 @@
 <!doctype html><html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,follow"><meta name="theme-color" content="#FFF5EE">
-<meta name="description" content="Atelier gratuit pour concevoir et simuler un workflow : doublons, données manquantes, autorisations, validation humaine et export JSON ou texte. Aucune automatisation exécutée.">
+<meta name="description" content="Atelier gratuit pour concevoir et simuler un workflow : doublons, données manquantes, autorisations, panne, validation ou refus humain et export JSON ou texte. Aucune automatisation exécutée.">
 <title>Atelier Workflow — Studio IA · Banque Automatisation</title>
 <link rel="stylesheet" href="../../../assets/import-shell.css">
 <link rel="stylesheet" href="../assets/obscure-pop.css">
@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../../assets/charte-univers-03.css">
 <link rel="stylesheet" href="../assets/workflow-studio.css">
 <script defer src="../../../assets/data.js"></script>
-<script defer src="../assets/workflow-studio.js"></script>
+<script defer src="../assets/workflow-studio.js?v=20261202-r2"></script>
 <script defer src="../../../assets/unified-advisor.js"></script>
 <style>#feasibility{scroll-margin-top:90px;margin-bottom:24px}.feas-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;margin-top:20px}.feas-layout fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}.feas-layout legend{font-weight:750;margin-bottom:12px}.feas-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.feas-fields label{display:grid;gap:6px;min-width:0;font-size:13px;font-weight:650}.feas-fields input{box-sizing:border-box;min-width:0;width:100%;min-height:44px;border:1px solid #d6bbb0;border-radius:8px;background:#fff;color:#283140;padding:9px;font:inherit}.feas-check{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;line-height:1.45}.feas-check input{width:20px;height:20px;accent-color:#b64e2e;flex-shrink:0}.feas-result{background:#fffaf6;color:#283140;border:1px solid #e8c9b8;border-radius:16px;padding:20px;min-width:0}.feas-result h3{font-size:24px;line-height:1.2;margin:10px 0 16px;color:#833820}.feas-result dl{margin:0 0 16px}.feas-result dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ead6c9;padding:10px 0;font-size:13px}.feas-result dd{margin:0;font-weight:750;text-align:right}.feas-result p,.feas-result small{font-size:13px;line-height:1.55}.feas-layout input:focus-visible{outline:3px solid #a44220;outline-offset:2px}@media(max-width:760px){.feas-layout{grid-template-columns:1fr}}@media(max-width:360px){.feas-fields{grid-template-columns:1fr}}</style>
 <script defer src="../assets/workflow-feasibility.js"></script>
@@ -67,11 +67,11 @@
 <option value="complet">Dossier complet</option>
 <option value="incomplet">Information manquante</option>
 <option value="doublon">Doublon détecté</option>
-<option value="autorisation">Autorisation absente</option>
+<option value="autorisation">Autorisation absente</option><option value="panne">Panne pendant la préparation</option>
 </select></label>
 <div class="wf-actions">
 <button id="wf-run" class="wf-btn wf-btn--primary" type="button">Tester ce cas ↗</button>
-<button id="wf-approve" class="wf-btn" type="button" disabled>Valider dans la simulation</button>
+<button id="wf-approve" class="wf-btn" type="button" disabled>Valider dans la simulation</button><button id="wf-refuse" class="wf-btn" type="button" disabled>Refuser dans la simulation</button>
 </div>
 <p class="wf-result" id="wf-result" role="status" aria-live="polite" data-result="idle">Choisissez un cas fictif puis lancez la simulation.</p>
 <ol class="wf-log" id="wf-log" aria-label="Journal du scénario simulé"></ol>

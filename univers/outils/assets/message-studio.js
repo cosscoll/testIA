@@ -107,15 +107,17 @@
  };
  const read=()=>Object.fromEntries(fields.map(id=>[id,$(id).value.trim()]));
  const say=message=>{status.textContent=message};
+ const fresh=()=>Boolean(current&&fields.every(id=>current[id]===read()[id]));
  function update(){
   const text=output.value.trim(),has=!!text;
-  copy.disabled=!has;download.disabled=!has;
-  const hasPrompt=!!(has&&current&&valid(current));
+  const ready=has&&fresh();
+  copy.disabled=!ready;download.disabled=!ready;
+  const hasPrompt=!!(ready&&valid(current));
   copyPrompt.disabled=!hasPrompt;
   prompt.value=hasPrompt?buildPrompt(current,text):'';
   count.textContent=wordCount(text)+' mots · '+text.length+' caractères';
   qualityList.replaceChildren();
-  const checks=has&&current?quality(current,text):[];
+  const checks=ready?quality(current,text):[];
   let passed=0;
   for(const rule of checks){
    if(rule.ok)passed++;
@@ -124,12 +126,12 @@
    li.textContent=(rule.ok?'✓ ':'À vérifier · ')+rule.label;
    qualityList.append(li);
   }
-  score.textContent=has?(passed+' / '+checks.length+' repères satisfaits'):'La relecture apparaîtra après génération.';
+  score.textContent=has&&!fresh()?'Brief modifié : actualisez le brouillon pour vérifier les nouveaux éléments.':has?(passed+' / '+checks.length+' repères satisfaits'):'La relecture apparaîtra après génération.';
  }
  function generate(){
   const v=read();
   if(!valid(v)){
-   say('Complétez les champs obligatoires (au moins 3 caractères) et vérifiez les formats.');
+   update();say('Complétez les champs obligatoires (au moins 3 caractères) et vérifiez les formats.');
    return false;
   }
   current=v;
@@ -143,19 +145,18 @@
  }
  form.addEventListener('submit',event=>{
   event.preventDefault();
-  if(typeof form.reportValidity==='function'&&!form.reportValidity())return;
+  if(typeof form.reportValidity==='function'&&!form.reportValidity()){update();return;}
   generate();
  });
- form.addEventListener('input',()=>{
-  if(output.value.trim())say('Votre brief a changé. Cliquez sur « Créer le brouillon » pour actualiser le texte.');
- });
+ const briefChanged=()=>{update();if(output.value.trim()&&!fresh())say('Votre brief a changé. Le texte est conservé, mais les exports attendent sa mise à jour.');else if(fresh())say('Brief actuel : vous pouvez relire puis exporter.');};
+ form.addEventListener('input',briefChanged);form.addEventListener('change',briefChanged);
  output.addEventListener('input',()=>{
-  update();say('Texte modifié. Relisez-le avant de copier ou télécharger.');
+  update();say(fresh()?'Texte modifié. Relisez-le avant de copier ou télécharger.':'Brief modifié : actualisez le brouillon avant tout export.');
  });
  document.querySelectorAll('[data-example]').forEach(button=>{
   button.addEventListener('click',()=>{
+   if(!Object.prototype.hasOwnProperty.call(examples,button.dataset.example))return;
    const ex=examples[button.dataset.example];
-   if(!ex)return;
    for(const [id,value] of Object.entries(ex))$(id).value=value;
    generate();
    document.querySelectorAll('[data-example]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
@@ -174,10 +175,10 @@
   field.focus();field.select();
   say('Texte sélectionné. Utilisez Ctrl+C ou Cmd+C pour copier.');
  }
- copy.addEventListener('click',()=>copyValue(output.value,output));
- copyPrompt.addEventListener('click',()=>copyValue(prompt.value,prompt));
+ copy.addEventListener('click',()=>{if(fresh())return copyValue(output.value,output);});
+ copyPrompt.addEventListener('click',()=>{if(fresh())return copyValue(prompt.value,prompt);});
  download.addEventListener('click',()=>{
-  if(!output.value.trim())return;
+  if(!fresh()||!output.value.trim())return;
   const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
@@ -187,4 +188,5 @@
   say('Fichier .txt téléchargé localement. Aucun contenu envoyé au serveur.');
  });
  generate();
+ const generateButton=$('generateMessage');if(generateButton)generateButton.disabled=false;
 })();

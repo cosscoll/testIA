@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,follow">
+<meta name="robots" content="noindex,follow"><meta http-equiv="Content-Security-Policy" content="form-action &#39;none&#39;">
 <meta name="theme-color" content="#FFF5EE">
 <meta name="description" content="Atelier de rédaction gratuit pour entrepreneurs : e-mails, relances, posts et textes web. Exemples, vérification, export, prompt IA. Sans compte ni API payante.">
 <title>Atelier Rédaction — Studio IA / Outil gratuit</title>
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../../assets/charte-univers-03.css">
 <link rel="stylesheet" href="../assets/message-studio.css">
 <script defer src="../../../assets/data.js"></script>
-<script defer src="../assets/message-studio.js"></script>
+<script defer src="../assets/message-studio.js?v=20261202-r2"></script>
 <script defer src="../../../assets/unified-advisor.js"></script>
 <style>#communication-kit{margin-top:24px;scroll-margin-top:90px}.kit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}.kit-output{display:grid;gap:8px;min-width:0}.kit-output label{font-size:14px;font-weight:750}.kit-output textarea{width:100%;box-sizing:border-box;min-height:230px;resize:vertical}.kit-output small{font-size:12px;color:#52525b}#kit-manual[hidden]{display:none!important}@media(max-width:850px){.kit-grid{grid-template-columns:1fr}.kit-output textarea{min-height:170px}}</style>
 <script defer src="../assets/communication-kit.js"></script>
@@ -44,24 +44,24 @@
 <p>Les champs sont modifiables. Utilisez seulement les informations que vous pouvez vérifier.</p>
 <form id="messageForm">
 <div class="msg-fields">
-<div class="msg-field"><label for="business">Nom de l'activité *</label><input id="business" name="business" value="Atelier Papier" required minlength="3" maxlength="80" autocomplete="organization"></div>
-<div class="msg-field"><label for="audience">Public visé *</label><input id="audience" name="audience" value="les commerces de quartier" required minlength="3" maxlength="110"></div>
-<div class="msg-field wide"><label for="offer">Service ou produit proposé *</label><input id="offer" name="offer" value="un atelier de création d’affiches sur mesure" required minlength="3" maxlength="200"></div>
-<div class="msg-field wide"><label for="benefit">Résultat recherché, sans promesse excessive *</label><input id="benefit" name="benefit" value="concevoir une affiche claire et adaptée à leur vitrine" required minlength="3" maxlength="200"></div>
-<div class="msg-field wide"><label for="proof">Fait concret ou preuve (facultatif)</label><input id="proof" name="proof" value="chaque affiche est relue avec le commerçant avant impression" maxlength="200"><small>Exemple : une étape de contrôle, un livrable, une méthode. Ne pas inventer de témoignages ou de chiffres.</small></div>
-<div class="msg-field wide"><label for="cta">Action souhaitée *</label><input id="cta" name="cta" value="Écrivez-nous pour discuter de votre prochain support" required minlength="3" maxlength="200"></div>
-<div class="msg-field"><label for="channel">Format</label><select id="channel" name="channel">
+<div class="msg-field"><label for="business">Nom de l'activité *</label><input id="business" value="Atelier Papier" required minlength="3" maxlength="80" autocomplete="organization"></div>
+<div class="msg-field"><label for="audience">Public visé *</label><input id="audience" value="les commerces de quartier" required minlength="3" maxlength="110"></div>
+<div class="msg-field wide"><label for="offer">Service ou produit proposé *</label><input id="offer" value="un atelier de création d’affiches sur mesure" required minlength="3" maxlength="200"></div>
+<div class="msg-field wide"><label for="benefit">Résultat recherché, sans promesse excessive *</label><input id="benefit" value="concevoir une affiche claire et adaptée à leur vitrine" required minlength="3" maxlength="200"></div>
+<div class="msg-field wide"><label for="proof">Fait concret ou preuve (facultatif)</label><input id="proof" value="chaque affiche est relue avec le commerçant avant impression" maxlength="200"><small>Exemple : une étape de contrôle, un livrable, une méthode. Ne pas inventer de témoignages ou de chiffres.</small></div>
+<div class="msg-field wide"><label for="cta">Action souhaitée *</label><input id="cta" value="Écrivez-nous pour discuter de votre prochain support" required minlength="3" maxlength="200"></div>
+<div class="msg-field"><label for="channel">Format</label><select id="channel">
 <option value="email">E-mail de présentation</option>
 <option value="relance">E-mail de relance</option>
 <option value="post">Publication réseau social</option>
 <option value="web">Présentation site web</option>
 </select></div>
-<div class="msg-field"><label for="tone">Ton</label><select id="tone" name="tone">
+<div class="msg-field"><label for="tone">Ton</label><select id="tone">
 <option value="pro">Professionnel</option><option value="warm" selected>Chaleureux</option><option value="direct">Direct</option>
 </select></div>
 </div>
 <div class="msg-actions">
-<button class="msg-button primary" type="submit">Créer le brouillon ↗</button>
+<button class="msg-button primary" id="generateMessage" type="submit" disabled>Créer le brouillon ↗</button>
 <button class="msg-button" id="resetMessage" type="button">Réinitialiser l'exemple</button>
 </div>
 </form>
@@ -73,8 +73,8 @@
 <textarea class="msg-output" id="messageOutput" rows="11" aria-describedby="messageCount" spellcheck="true"></textarea>
 <p class="msg-count" id="messageCount">0 mots</p>
 <div class="msg-actions">
-<button class="msg-button primary" id="copyMessage" type="button">Copier le texte</button>
-<button class="msg-button" id="saveMessage" type="button">Télécharger .txt</button>
+<button class="msg-button primary" id="copyMessage" type="button" disabled>Copier le texte</button>
+<button class="msg-button" id="saveMessage" type="button" disabled>Télécharger .txt</button>
 </div>
 <p class="msg-status" id="messageStatus" role="status" aria-live="polite"></p>
 <div class="msg-check" aria-labelledby="qualityTitle">
@@ -88,7 +88,7 @@
 <p>Récupérez un prompt précis pour améliorer ce texte dans l'outil IA de votre choix. Vous restez responsable de ce que vous y collez ; évitez les données personnelles et confidentielles.</p>
 <label class="msg-kicker" for="promptOutput">Consignes générées à partir de votre brief</label>
 <textarea class="msg-output prompt" id="promptOutput" rows="7" readonly></textarea>
-<div class="msg-actions"><button class="msg-button" id="copyPrompt" type="button">Copier le prompt</button></div>
+<div class="msg-actions"><button class="msg-button" id="copyPrompt" type="button" disabled>Copier le prompt</button></div>
 </div>
 </section>
 </div>

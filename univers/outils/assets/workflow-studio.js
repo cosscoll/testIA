@@ -45,13 +45,14 @@ const tests={
   complet:{label:'Dossier complet',duplicate:false,complete:true,permission:true},
   incomplet:{label:'Information manquante',duplicate:false,complete:false,permission:true},
   doublon:{label:'Doublon détecté',duplicate:true,complete:true,permission:true},
-  autorisation:{label:'Autorisation absente',duplicate:false,complete:true,permission:false}
+  autorisation:{label:'Autorisation absente',duplicate:false,complete:true,permission:false},
+  panne:{label:'Échec pendant la préparation',duplicate:false,complete:true,permission:true,failure:true}
 };
 function simulate(raw,caseId='complet',approved=false){
   const v=validate(raw);
   if(!v.valid)return{status:'invalid',reason:v.issues.join(' '),events:[{type:'error',label:'Configuration incomplète'}],executable:false};
-  const sample=tests[caseId];
-  if(!sample)return{status:'invalid',reason:'Cas de simulation inconnu.',events:[],executable:false};
+  const sample=Object.prototype.hasOwnProperty.call(tests,caseId)?tests[caseId]:null;
+  if(!sample||(approved!==true&&approved!==false&&approved!=='refused'))return{status:'invalid',reason:'Cas de simulation inconnu.',events:[],executable:false};
   const events=[{type:'ok',label:'Événement fictif : '+sample.label}];
   if(sample.duplicate){
     events.push({type:'blocked',label:'Référence déjà présente : arrêt avant toute préparation.'});
@@ -69,7 +70,9 @@ function simulate(raw,caseId='complet',approved=false){
   }
   events.push({type:'ok',label:'Autorisation vérifiée dans le scénario fictif.'});
   for(const step of v.config.steps)events.push({type:'ok',label:'Étape prévue : '+step+'.'});
+  if(sample.failure){events.push({type:'error',label:'Panne fictive : préparation interrompue ; aucune sortie validée.'});return {status:'blocked_failure',reason:'Arrêt : consigner la panne, corriger et relancer après contrôle. Aucun envoi.',events,executable:false};}
   events.push({type:'ok',label:'Brouillon fictif prêt : '+v.config.action+'.'});
+  if(approved==='refused'){events.push({type:'blocked',label:'Refus humain simulé : brouillon non validé.'});return {status:'rejected_preview',reason:'Validation refusée. Corrigez le plan ou le brouillon avant un nouveau test.',events,executable:false};}
   events.push({type:approved?'ok':'waiting',label:approved?'Validation humaine simulée. Aucun envoi ni intégration.':'En attente : '+v.config.owner+' doit valider manuellement.'});
   return {
     status:approved?'approved_preview':'pending_approval',
@@ -146,14 +149,14 @@ function render(){
   $('wf-health').dataset.valid=String(v.valid);
   $('wf-export-json').disabled=!v.valid;
   $('wf-export-txt').disabled=!v.valid;
-  $('wf-approve').disabled=true;
+  $('wf-approve').disabled=true;$('wf-refuse').disabled=true;
   state.last=null;
   $('wf-result').textContent='Choisissez un cas fictif puis lancez la simulation.';
   $('wf-result').dataset.result='idle';
   $('wf-log').replaceChildren();
 }
 function usePreset(id){
-  const sample=presets[id];if(!sample)return;
+  if(!Object.prototype.hasOwnProperty.call(presets,id))return;const sample=presets[id];
   for(const key of fields)$('wf-'+key).value=sample[key];
   state.steps=sample.steps.slice();
   state.lastCase='complet';$('wf-case').value='complet';
@@ -169,7 +172,7 @@ function renderResult(result){
     const item=el('li','wf-log-item wf-log-item--'+event.type,event.label);
     list.append(item);
   });
-  $('wf-approve').disabled=result.status!=='pending_approval';
+  $('wf-approve').disabled=result.status!=='pending_approval';$('wf-refuse').disabled=result.status!=='pending_approval';
 }
 function run(){
   const result=simulate(read(),$('wf-case').value,false);
@@ -200,6 +203,10 @@ $('wf-approve').addEventListener('click',()=>{
   if(!state.last||state.last.status!=='pending_approval')return;
   renderResult(simulate(read(),state.lastCase,true));
   notify('Approbation fictive enregistrée. Aucune action réelle déclenchée.');
+});
+$('wf-refuse').addEventListener('click',()=>{
+  if(!state.last||state.last.status!=='pending_approval')return;
+  renderResult(simulate(read(),state.lastCase,'refused'));notify('Refus fictif enregistré. Aucune action réelle déclenchée.');
 });
 $('wf-export-json').addEventListener('click',()=>download('studio-ia-workflow-demo.json',exportJson(read()),'application/json'));
 $('wf-export-txt').addEventListener('click',()=>download('studio-ia-plan-workflow.txt',exportGuide(read()),'text/plain'));

@@ -55,6 +55,14 @@ check(!core.quality(noProof,core.build(noProof)).find(x=>x.key==='proof').ok,'Pr
 nodes.channel.value='relance';
 nodes.messageForm.listeners.submit({preventDefault(){}});
 check(nodes.messageOutput.value.includes('Suite à notre échange'),'Relance non générée');
+const before=nodes.messageOutput.value;nodes.cta.value='';nodes.messageForm.listeners.input();
+check(nodes.copyMessage.disabled&&nodes.saveMessage.disabled&&nodes.copyPrompt.disabled,'Export obsolète encore actif');
+check(nodes.messageOutput.value===before&&nodes.promptOutput.value==='','Le brouillon doit rester visible sans ancien prompt');
+nodes.saveMessage.listeners.click();check(downloads===0,'Export obsolète déclenché');
+nodes.messageForm.listeners.submit({preventDefault(){}});check(nodes.saveMessage.disabled,'Brief invalide réactive export');
+nodes.cta.value='Contactez-nous pour discuter';nodes.messageForm.listeners.change();nodes.messageForm.listeners.submit({preventDefault(){}});
+check(!nodes.saveMessage.disabled&&nodes.messageOutput.value.includes('Contactez-nous pour discuter'),'Régénération non prise en compte');
+check(html.includes('form-action &#39;none&#39;')&&!/<(?:input|select)\b[^>]*\bname="(?:business|audience|offer|benefit|proof|cta|channel|tone)"/.test(html),'Formulaire sans JS susceptible de transmettre des données');
 examples[2].listeners.click();
 check(nodes.business.value==='Les Ateliers du Bois','Exemple artisan manquant');
 check(nodes.channel.value==='web','Exemple artisan sans format web');

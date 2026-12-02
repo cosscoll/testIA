@@ -18,7 +18,7 @@ class Element {
  remove(){}
 }
 const fields={title:'Trier une demande de devis',owner:'Responsable commercial',trigger:'Nouvelle demande reçue',action:'Préparer un brouillon de réponse',required:'Contact et nature du projet'};
-const ids=['workflowStudio','wf-new-step','wf-steps','wf-add-step','wf-plan','wf-health','wf-export-json','wf-export-txt','wf-approve','wf-result','wf-log','wf-case','wf-run','wf-status'];
+const ids=['workflowStudio','wf-new-step','wf-steps','wf-add-step','wf-plan','wf-health','wf-export-json','wf-export-txt','wf-approve','wf-refuse','wf-result','wf-log','wf-case','wf-run','wf-status'];
 const nodes=Object.fromEntries(ids.map(id=>[id,new Element()]));
 for(const [id,value] of Object.entries(fields))nodes['wf-'+id]=new Element('input',value);
 nodes['wf-case'].value='complet';
@@ -40,13 +40,17 @@ check(!!core&&typeof core.simulate==='function','Workflow core not exported');
 for(const preset of Object.values(core.presets)){
  check(core.validate(preset).valid,'Invalid preset');
  check(core.plan(preset).length===preset.steps.length+6,'Missing mandatory gates');
- for(const [scenario,expected] of Object.entries({complet:'pending_approval',incomplet:'blocked_missing',doublon:'blocked_duplicate',autorisation:'blocked_permission'})){
+ for(const [scenario,expected] of Object.entries({complet:'pending_approval',incomplet:'blocked_missing',doublon:'blocked_duplicate',autorisation:'blocked_permission',panne:'blocked_failure'})){
   const r=core.simulate(preset,scenario);
   check(r.status===expected,'Scenario '+scenario+' failed');
   check(r.executable===false,'A scenario attempted external execution');
  }
  const approve=core.simulate(preset,'complet',true);
  check(approve.status==='approved_preview'&&!approve.executable,'Approval must remain a simulation');
+ const reject=core.simulate(preset,'complet','refused');
+ check(reject.status==='rejected_preview'&&!reject.executable,'Refusal must remain a simulation');
+ check(core.simulate(preset,'panne',true).status==='blocked_failure','Approval cannot bypass failure');
+ check(core.simulate(preset,'complet','yes').status==='invalid','Forged decision accepted');
  const exportText=core.exportJson(preset);
  const json=JSON.parse(exportText);
  check(json.enabled===false&&json.mode==='simulation-only','JSON may enable live automation');
@@ -57,6 +61,7 @@ check(!core.validate({...core.presets.devis,owner:''}).valid,'Missing owner not 
 check(!core.validate({...core.presets.devis,steps:[]}).valid,'Missing steps not detected');
 check(!core.validate({...core.presets.devis,steps:['Réviser','réviser']}).valid,'Duplicate steps not detected');
 check(core.simulate(core.presets.devis,'unknown').status==='invalid','Unknown scenario should fail closed');
+for(const key of ['constructor','__proto__','toString'])check(core.simulate(core.presets.devis,key).status==='invalid','Inherited scenario accepted');
 check(nodes['wf-steps'].children.length===2,'Default steps not rendered');
 check(nodes['wf-plan'].children.length===8,'Mandatory steps not rendered');
 check(nodes['wf-health'].dataset.valid==='true','Default plan not valid');
@@ -66,6 +71,12 @@ check(nodes['wf-result'].dataset.result==='pending_approval','Complete scenario 
 check(!nodes['wf-approve'].disabled,'Approval not available after good simulation');
 nodes['wf-approve'].listeners.click();
 check(nodes['wf-result'].dataset.result==='approved_preview','Simulation approval failed');
+nodes['wf-run'].listeners.click();check(!nodes['wf-refuse'].disabled,'Refusal unavailable');
+nodes['wf-refuse'].listeners.click();check(nodes['wf-result'].dataset.result==='rejected_preview','Human refusal failed');
+check(nodes['wf-refuse'].disabled&&nodes['wf-approve'].disabled,'Decisions still enabled after refusal');
+nodes['wf-approve'].listeners.click();check(nodes['wf-result'].dataset.result==='rejected_preview','Approval bypassed refusal');
+nodes['wf-case'].value='panne';nodes['wf-case'].listeners.change();nodes['wf-run'].listeners.click();
+check(nodes['wf-result'].dataset.result==='blocked_failure'&&nodes['wf-approve'].disabled&&nodes['wf-refuse'].disabled,'Failure did not block decisions');
 for(const [scenario,status] of Object.entries({doublon:'blocked_duplicate',incomplet:'blocked_missing',autorisation:'blocked_permission'})){
  nodes['wf-case'].value=scenario;nodes['wf-case'].listeners.change();nodes['wf-run'].listeners.click();
  check(nodes['wf-result'].dataset.result===status,'UI did not block '+scenario);
@@ -89,4 +100,4 @@ check(requests===0,'Network request not allowed');
 check(ui.includes('workflow-studio.js')&&ui.includes('workflow-studio.css'),'UI lacks linked script or style');
 check(read('assets/data.js').includes('Construire et tester un workflow'),'Deep product link missing');
 check(read('assets/resources-data.js').includes("id:'o-workflow'"),'Resources entry missing');
-console.log('OK — '+count+' contrôles LIV-03 : trois exemples, quatre cas, garde-fous, validation et deux exports, sans réseau.');
+console.log('OK — '+count+' contrôles LIV-03 : trois exemples, cinq cas, refus humain, garde-fous, validation et deux exports, sans réseau.');
