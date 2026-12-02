@@ -23,7 +23,7 @@ class Node{
  click(){downloads.push({filename:this.download,href:this.href})}
  remove(){this.removed=true}
 }
-const ids=['webPrototypeStudio','wb-device','wb-preview','wb-status','wb-checks','wb-count','wb-brief','wb-download-html','wb-export-brief','wb-copy-code','wb-code-fallback'];
+const ids=['webPrototypeStudio','wb-device','wb-preview','wb-status','wb-checks','wb-count','wb-brief','wb-download-html','wb-export-brief','wb-copy-code','wb-code-fallback','wb-export-warning'];
 const nodes=Object.fromEntries(ids.map(id=>[id,new Node()]));
 const example={brand:'Atelier Sillage',headline:'Des espaces pensés pour vous.',
  pitch:'Nous imaginons des rangements personnalisés pour accompagner vos projets d’aménagement.',
@@ -84,6 +84,15 @@ check(!escaped.includes('href="mailto:'),'Email dangereux transformé en lien');
 check(!core.emailValid('bonjour@example.com')&&!core.emailValid('test@sample.test'),'Adresses d’exemple non refusées');
 check(core.emailValid('personne@artisan.fr'),'Adresse e-mail valide refusée');
 check(core.build({...example,email:'personne@artisan.fr'}).includes('href="mailto:personne@artisan.fr"'),'Lien mail valide manquant');
+const preview=core.buildPreview({...example,email:'personne@artisan.fr'});
+check(preview.includes('href="about:srcdoc#contact"')&&!preview.includes('href="mailto:'),'Navigation de prévisualisation non isolée');
+check(core.build(example).includes('href="#contact"')&&!core.build(example).includes('about:srcdoc#'),'Ancres exportées altérées');
+check(core.exportReady({...example,email:''}),'Une adresse à compléter ne doit pas interdire un brouillon');
+check(!core.exportReady({...example,offer1:''}),'Export incomplet accepté');
+nodes['wb-brand'].value='';nodes['wb-brand'].listeners.input();
+check(nodes['wb-download-html'].disabled&&nodes['wb-copy-code'].disabled,'Exports HTML incomplets actifs');
+nodes['wb-download-html'].listeners.click();check(downloads.length===0,'Export incomplet déclenché');
+presets[0].listeners.click();check(!nodes['wb-download-html'].disabled,'Export non réactivé');
 check(core.quality({...example,email:''}).find(x=>x.key==='contact').ok===false,'Email manquant non signalé');
 check(core.contrast(core.palettes.navy.onAccent,core.palettes.navy.accent)>=4.5,'Contraste de CTA insuffisant');
 check(core.contrast(core.palettes.forest.ink,core.palettes.forest.background)>=4.5,'Texte insuffisamment contrasté');

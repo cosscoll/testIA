@@ -42,7 +42,7 @@ function css(p){
  return [
  ':root{color-scheme:light;--bg:',p.background,';--surface:',p.surface,';--ink:',p.ink,
  ';--muted:',p.muted,';--accent:',p.accent,';--accent-ink:',p.onAccent,';--line:',p.border,'}',
- '*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}',
+ '*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}h1,h2,h3,p,a,.overline,.footer span{overflow-wrap:anywhere} .hero>*,.contact>*,.header>*{min-width:0}',
  'body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 Arial,Helvetica,sans-serif}',
  'a{color:inherit}button,a{touch-action:manipulation}a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}',
  '.skip{position:absolute;left:15px;top:-100px;background:var(--surface);padding:12px;z-index:10}.skip:focus{top:12px}',
@@ -113,6 +113,12 @@ function build(raw){
  '<footer class="footer"><span>'+escape(v.brand||'Votre activité')+'</span><span>Page de démonstration à relire avant publication.</span></footer></div></body></html>'
  ].join('');
 }
+// about:srcdoc anchors stay inside the sandbox. The exported HTML keeps normal #anchors.
+function buildPreview(raw){
+ return build(raw).replace(/href="#([a-z]+)"/g,'href="about:srcdoc#$1"')
+  .replace(/<a class="button" href="mailto:[^"]*">([^<]*)<\/a>/g,'<span class="button" aria-disabled="true">$1 (aperçu)</span>');
+}
+function exportReady(raw){return quality(raw).filter(x=>x.key!=='contact').every(x=>x.ok);}
 function guide(raw){
  const v=normalize(raw);
  return [
@@ -132,7 +138,7 @@ function guide(raw){
  '', 'Page HTML statique autonome et sans script, créée localement dans votre navigateur.'
  ].join('\n');
 }
-const core={palettes,presets,normalize,escapeHtml,emailValid,contrast,quality,build,guide};
+const core={palettes,presets,normalize,escapeHtml,emailValid,contrast,quality,build,buildPreview,exportReady,guide};
 if(typeof window!=='undefined')window.TESTIA_WEB_CORE=core;
 if(typeof document==='undefined')return;
 const root=document.getElementById('webPrototypeStudio');if(!root)return;
@@ -142,7 +148,7 @@ let mode='desktop';
 const iframe=$('wb-preview');
 function render(){
  const v=Object.fromEntries(controls.map(x=>[x,$('wb-'+x).value]));
- iframe.srcdoc=build(v);
+ iframe.srcdoc=buildPreview(v);
  const rules=quality(v),list=$('wb-checks');list.replaceChildren();
  let passed=0;
  for(const item of rules){
@@ -152,12 +158,15 @@ function render(){
  }
  $('wb-count').textContent=passed+' / '+rules.length+' points de contrôle';
  $('wb-brief').value=guide(v);
- $('wb-download-html').disabled=!v.headline.trim();
+ const ready=exportReady(v);
+ $('wb-download-html').disabled=!ready;
+ $('wb-copy-code').disabled=!ready;
  $('wb-export-brief').disabled=!v.brand.trim();
+ const warning=$('wb-export-warning');if(warning){warning.hidden=ready;warning.textContent=ready?'':'Complétez les contrôles du contenu avant de copier ou télécharger le HTML. Le brief reste disponible.';}
  return v;
 }
 function preset(id){
- const p=presets[id];if(!p)return;
+ if(!Object.prototype.hasOwnProperty.call(presets,id))return;const p=presets[id];
  for(const field of controls)$('wb-'+field).value=p[field]||'';
  document.querySelectorAll('[data-web-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.webPreset===id)));
  render();$('wb-status').textContent='Exemple chargé. Modifiez les textes et comparez les versions.';
@@ -194,7 +203,7 @@ document.querySelectorAll('[data-web-preset]').forEach(b=>b.addEventListener('cl
 document.querySelectorAll('[data-web-device]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.webDevice)));
  if(typeof window!=='undefined'&&typeof window.addEventListener==='function')window.addEventListener('resize',resizePreview);
 $('wb-download-html').addEventListener('click',()=>{
- const v=render();if(!v.headline.trim())return;
+ const v=render();if(!exportReady(v))return;
  download('studio-ia-site-demo.html',build(v),'text/html');
 });
 $('wb-export-brief').addEventListener('click',()=>{
@@ -202,7 +211,7 @@ $('wb-export-brief').addEventListener('click',()=>{
  download('studio-ia-brief-site.txt',guide(v),'text/plain');
 });
 $('wb-copy-code').addEventListener('click',async()=>{
- const v=render(),code=build(v);
+ const v=render();if(!exportReady(v))return;const code=build(v);
  if(typeof navigator!=='undefined'&&navigator.clipboard?.writeText){
   try{await navigator.clipboard.writeText(code);$('wb-status').textContent='Code HTML copié.';return;}catch(_error){}
  }

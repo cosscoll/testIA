@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../../assets/charte-univers-03.css">
 <link rel="stylesheet" href="../assets/web-builder.css">
 <script defer src="../../../assets/data.js"></script>
-<script defer src="../assets/web-builder.js"></script>
+<script defer src="../assets/web-builder.js?v=20261202-r2"></script>
 <script defer src="../../../assets/unified-advisor.js"></script>
 </head><body class="obscure-pop web-builder-page">
 <div class="ti-shell" role="navigation" aria-label="Navigation de la plateforme">
@@ -70,11 +70,11 @@
 <div class="wb-device" id="wb-device" data-device="desktop"><iframe id="wb-preview" title="Aperçu isolé de votre page web" sandbox="" referrerpolicy="no-referrer" loading="eager"></iframe></div>
 <p class="wb-preview-caption">Aperçu isolé : aucun script ne peut s’exécuter dans la page générée, même si le contenu du brief est modifié.</p>
 <div class="wb-actions">
-<button type="button" class="wb-button wb-button--primary" id="wb-download-html">Télécharger la page .html</button>
+<button type="button" class="wb-button wb-button--primary" id="wb-download-html" disabled>Télécharger la page .html</button>
 <button type="button" class="wb-button" id="wb-export-brief">Télécharger le brief .txt</button>
-<button type="button" class="wb-button" id="wb-copy-code">Copier le code HTML</button>
+<button type="button" class="wb-button" id="wb-copy-code" disabled>Copier le code HTML</button>
 </div>
-<p class="wb-status" id="wb-status" role="status" aria-live="polite"></p>
+<p class="wb-status" id="wb-export-warning" role="status" hidden></p><p class="wb-status" id="wb-status" role="status" aria-live="polite"></p>
 <div class="wb-checks"><div class="wb-checks-header"><h3>Contrôles de préparation</h3><span id="wb-count">—</span></div><ul id="wb-checks" aria-label="Vérifications du prototype"></ul>
 <p>Les contrôles de complétude et de contraste n'attestent pas de la véracité des informations ou de la conformité du futur site. Relisez les textes et les mentions nécessaires.</p></div>
 </section></div>

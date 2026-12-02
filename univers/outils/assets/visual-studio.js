@@ -47,6 +47,17 @@ function wrap(value,max=19,lines=3){
  }
  return{lines:result,truncated:false};
 }
+// The preview can contain ellipses, but an image export must not silently lose text.
+function exportIssue(raw){
+ const v=normalize(raw);
+ if(!v.title)return 'Renseignez le titre.';
+ if(wrap(v.title,v.layout==='split'?16:19,3).truncated)return 'Titre trop long pour cette composition. Raccourcissez-le.';
+ if(wrap(v.description,v.layout==='split'?26:40,v.format==='square'?(v.layout==='center'?2:3):4).truncated)return 'Description trop longue pour ce format. Raccourcissez-la.';
+ if(v.layout==='split'&&wrap(v.brand.toLocaleUpperCase('fr'),17,2).truncated)return 'Nom de marque trop long pour la colonne.';
+ if(v.layout==='split'&&wrap(v.cta.toLocaleUpperCase('fr'),17,3).truncated)return 'Appel à l’action trop long pour la colonne.';
+ if(wrap(v.footer,v.layout==='split'?37:v.layout==='editorial'?46:52,2).truncated)return 'Information pratique trop longue pour le pied de page.';
+ return '';
+}
 function quality(raw){
  const v=normalize(raw),p=palettes[v.palette];
  const title=wrap(v.title,v.layout==='split'?16:19,3);
@@ -56,7 +67,7 @@ function quality(raw){
   {key:'description',ok:v.description.length>=12&&!description.truncated,label:'Description sans coupure'},
   {key:'cta',ok:v.cta.length>=5,label:'Appel à l’action présent'},
   {key:'contrast',ok:contrast(p.ink,p.bg)>=4.5&&contrast(p.accentInk,p.accent)>=4.5,label:'Contrastes typographiques suffisants'},
-  {key:'review',ok:v.brand.length>=3&&v.footer.length>=5,label:'Identité et information pratique renseignées'}
+  {key:'review',ok:v.brand.length>=3&&v.footer.length>=5&&!exportIssue(v),label:'Identité, information pratique et texte sans coupure'}
  ];
 }
 function rect(x,y,w,h,fill,rx=0,extra=''){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'" '+extra+'/>';}
@@ -137,7 +148,7 @@ function briefText(raw){
   '', 'Visuel SVG original généré localement, sans image externe ni IA connectée.'
  ].join('\n');
 }
-const core={palettes,formats,examples,normalize,contrast,wrap,quality,buildSvg,briefText};
+const core={palettes,formats,examples,normalize,contrast,wrap,quality,buildSvg,briefText,exportIssue};
 if(typeof window!=='undefined')window.STUDIO_VISUAL_CORE=core;
 if(typeof document==='undefined')return;
 const root=document.getElementById('visualStudio');if(!root)return;
@@ -145,7 +156,9 @@ const $=id=>document.getElementById(id);
 const controls=['brand','title','description','cta','footer','palette','format','layout'];
 const getValues=()=>Object.fromEntries(controls.map(id=>[id,$('vs-'+id).value]));
 const notify=value=>{$('vs-status').textContent=value};
+let revision=0,pngTicket=0;
 function render(){
+ revision++;
  const v=getValues();
  const svg=buildSvg(v);
  $('vs-preview').innerHTML=svg;  // Texte des visiteurs échappé via escapeXml; aucune balise arbitraire injectée.
@@ -162,12 +175,14 @@ function render(){
  $('vs-score').textContent=passed+' / '+checks.length+' repères satisfaits';
  $('vs-dimensions').textContent=formats[normalize(v).format].name;
  $('vs-brief').value=briefText(v);
- $('vs-export-svg').disabled=!normalize(v).title;
- $('vs-export-png').disabled=!normalize(v).title;
+ const issue=exportIssue(v);
+ $('vs-export-svg').disabled=Boolean(issue);
+ $('vs-export-png').disabled=Boolean(issue);
+ const warning=$('vs-export-warning');if(warning){warning.textContent=issue?issue+' Le brief texte reste disponible.':'';warning.hidden=!issue;}
  return svg;
 }
 function applyExample(id){
- const v=examples[id];if(!v)return;
+ if(!Object.prototype.hasOwnProperty.call(examples,id))return;const v=examples[id];
  for(const field of controls)$('vs-'+field).value=v[field]||'';
  document.querySelectorAll('[data-vs-example]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vsExample===id)));
  render();notify('Exemple chargé. Le visuel est entièrement modifiable.');
@@ -179,30 +194,34 @@ function downloadBlob(blob,name){
 }
 function exportSvg(){
  const v=normalize(getValues());
- if(!v.title){notify('Renseignez un titre avant l’export.');return;}
+ const issue=exportIssue(v);if(issue){notify(issue);return;}
  downloadBlob(new Blob([buildSvg(v)],{type:'image/svg+xml;charset=utf-8'}),'studio-ia-'+v.format+'.svg');
  notify('Fichier SVG téléchargé. Aucun contenu n’a été envoyé au serveur.');
 }
 function exportPng(){
  const v=normalize(getValues());
- if(!v.title){notify('Renseignez un titre avant l’export.');return;}
+ const issue=exportIssue(v);if(issue){notify(issue);return;}
  if(typeof Image==='undefined'||!document.createElement('canvas').getContext){notify('Export PNG indisponible ici. Utilisez le SVG.');return;}
  const svg=buildSvg(v);
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
- const image=new Image();
+ const image=new Image(),ticket=++pngTicket,requestedRevision=revision;
+ let released=false;const release=()=>{if(!released){released=true;URL.revokeObjectURL(url);}};
+ const stale=()=>ticket!==pngTicket||requestedRevision!==revision;
  image.onload=()=>{
+  if(stale()){release();return;}
   try{
    const canvas=document.createElement('canvas');canvas.width=formats[v.format].width;canvas.height=formats[v.format].height;
    const context=canvas.getContext('2d');if(!context)throw Error('Canvas indisponible');
    context.drawImage(image,0,0,canvas.width,canvas.height);
    canvas.toBlob(blob=>{
+    if(stale()){release();return;}
     if(blob){downloadBlob(blob,'studio-ia-'+v.format+'.png');notify('Image PNG téléchargée localement.');}
     else notify('PNG indisponible. Utilisez le SVG pour exporter votre création.');
-    URL.revokeObjectURL(url);
+    release();
    },'image/png');
-  }catch(_error){URL.revokeObjectURL(url);notify('PNG indisponible. Utilisez l’export SVG.');}
+  }catch(_error){release();if(!stale())notify('PNG indisponible. Utilisez l’export SVG.');}
  };
- image.onerror=()=>{URL.revokeObjectURL(url);notify('Impossible de convertir l’aperçu en PNG. Essayez le SVG.');};
+ image.onerror=()=>{release();if(!stale())notify('Impossible de convertir l’aperçu en PNG. Essayez le SVG.');};
  image.src=url;
 }
 function exportBrief(){

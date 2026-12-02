@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../../../assets/charte-univers-03.css">
 <link rel="stylesheet" href="../assets/visual-studio.css">
 <script defer src="../../../assets/data.js"></script>
-<script defer src="../assets/visual-studio.js"></script>
+<script defer src="../assets/visual-studio.js?v=20261202-r2"></script>
 <script defer src="../../../assets/unified-advisor.js"></script>
 </head><body class="obscure-pop vs-page">
 <div class="ti-shell" role="navigation" aria-label="Navigation de la plateforme">
@@ -70,9 +70,9 @@
 <aside class="vs-panel vs-preview-panel" id="apercu" aria-labelledby="vs-preview-title">
 <div class="vs-panel-head"><span class="vs-index">03</span><div><h2 id="vs-preview-title">Aperçu en direct</h2><p id="vs-dimensions">Carré · 1080 × 1080</p></div></div>
 <div class="vs-preview-wrap"><div class="vs-preview" id="vs-preview" role="img" aria-label="Aperçu du visuel composé avec vos textes"><p>Préparation de l’aperçu…</p></div></div>
-<div class="vs-export-actions">
-<button id="vs-export-svg" class="vs-button vs-button--primary" type="button">Télécharger SVG ↗</button>
-<button id="vs-export-png" class="vs-button" type="button">Télécharger PNG</button>
+<p id="vs-export-warning" class="vs-status" role="status" hidden></p><div class="vs-export-actions">
+<button id="vs-export-svg" disabled class="vs-button vs-button--primary" type="button">Télécharger SVG ↗</button>
+<button id="vs-export-png" disabled class="vs-button" type="button">Télécharger PNG</button>
 <button id="vs-export-brief" class="vs-button" type="button">Télécharger le brief .txt</button>
 </div>
 <p class="vs-status" id="vs-status" role="status" aria-live="polite"></p>

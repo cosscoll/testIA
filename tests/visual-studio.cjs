@@ -26,7 +26,7 @@ const fields={
  cta:'PARLONS DE VOTRE PROJET',footer:'Sur rendez-vous · Atelier local',
  palette:'orange',format:'square',layout:'editorial'
 };
-const ids=['visualStudio','vs-preview','vs-status','vs-score','vs-checks','vs-dimensions','vs-brief','vs-export-svg','vs-export-png','vs-export-brief','vs-copy-brief'];
+const ids=['visualStudio','vs-preview','vs-status','vs-score','vs-checks','vs-dimensions','vs-brief','vs-export-svg','vs-export-png','vs-export-brief','vs-copy-brief','vs-export-warning'];
 const nodes=Object.fromEntries(ids.map(id=>[id,new Elem()]));
 for(const [id,val] of Object.entries(fields))nodes['vs-'+id]=new Elem('input',val);
 const buttons=['artisan','marche','conseil'].map(id=>{const b=new Elem('button');b.dataset.vsExample=id;return b;});
@@ -34,7 +34,8 @@ const document={getElementById:id=>nodes[id]||null,
  querySelectorAll:q=>q==='[data-vs-example]'?buttons:[],
  createElement:tag=>new Elem(tag),body:new Elem('body')};
 class BlobShim{constructor(parts,options){this.parts=parts;this.type=options?.type||'';files.push(this)}}
-class ImageShim{constructor(){this.onload=null;this.onerror=null}set src(value){this._src=value;if(this.onload)this.onload()}}
+let delayedImage=false,pendingImages=[];
+class ImageShim{constructor(){this.onload=null;this.onerror=null}set src(value){this._src=value;if(delayedImage)pendingImages.push(this);else if(this.onload)this.onload()}}
 const sandbox={window:{},document,Blob:BlobShim,Image:ImageShim,
  URL:{createObjectURL(){urls++;return 'blob:offline'},revokeObjectURL(){revoked++}},
  navigator:{clipboard:{writeText:async value=>{copied=value}}},
@@ -71,6 +72,14 @@ check(core.normalize({palette:'__proto__',format:'constructor'}).palette==='oran
 check(core.normalize({palette:'__proto__',format:'constructor'}).format==='square','Format non autorisé');
 check(core.wrap('sansespaces'.repeat(80),19,3).truncated,'Troncature non signalée');
 check(!core.quality({...core.examples.artisan,cta:''}).find(x=>x.key==='cta').ok,'CTA vide non détecté');
+check(Boolean(core.exportIssue({...core.examples.artisan,title:'W'.repeat(90)})),'Titre tronqué accepté');
+check(Boolean(core.exportIssue({...core.examples.artisan,description:'W'.repeat(190)})),'Description tronquée acceptée');
+check(Boolean(core.exportIssue({...core.examples.artisan,footer:'W'.repeat(92),layout:'split'})),'Pied de page tronqué accepté');
+nodes['vs-title'].value='W'.repeat(90);nodes['vs-title'].listeners.input();
+check(nodes['vs-export-svg'].disabled&&nodes['vs-export-png'].disabled,'Exports actifs malgré texte tronqué');
+check(nodes['vs-export-warning'].textContent.includes('Titre trop long'),'Alerte visible absente');
+nodes['vs-export-svg'].listeners.click();nodes['vs-export-png'].listeners.click();check(downloads.length===0,'Export tronqué déclenché directement');
+buttons[0].listeners.click();check(!nodes['vs-export-svg'].disabled,'Export non réactivé');
 nodes['vs-title'].value='L’annonce révisée';
 nodes['vs-title'].listeners.input();
 check(nodes['vs-preview'].innerHTML.includes('L’annonce révisée'),'Aperçu pas actualisé');
@@ -97,6 +106,12 @@ check(downloads.length===2&&downloads[1].name.endsWith('.txt'),'Export brief ind
  check(drawn===1,'Image non convertie via le canvas');
  check(files.some(x=>x.type==='image/png'),'Blob PNG non généré');
  check(urls===revoked,'Les URLs temporaires ne sont pas libérées');
+ delayedImage=true;nodes['vs-export-png'].listeners.click();
+ nodes['vs-title'].value='Un nouveau titre';nodes['vs-title'].listeners.input();pendingImages.shift().onload();
+ check(downloads.length===3&&urls===revoked,'Ancienne image téléchargée après modification');
+ nodes['vs-export-png'].listeners.click();nodes['vs-export-png'].listeners.click();
+ const older=pendingImages.shift(),newer=pendingImages.shift();newer.onload();older.onload();
+ check(downloads.length===4&&urls===revoked,'Deux exports concurrents ont téléchargé une image obsolète');
  check(network===0,'Appel distant inattendu');
  check(html.includes('visual-studio.js')&&html.includes('visual-studio.css'),'Page non liée à l’atelier');
  check(css.includes('prefers-reduced-motion'),'CSS accessible mouvement réduit absent');
