@@ -143,3 +143,6 @@ node scripts/verify-live-site.cjs https://testia-unifie.vercel.app
 ```
 
 Ce script **ne fait aucun appel à l’API IA et n’envoie aucune donnée** : il contrôle 11 pages/fichiers publics et 6 chemins internes qui devraient répondre 403/404, ainsi que des en-têtes HTTP et la protection du formulaire Contact. Une sortie verte ne certifie **pas** l’UX mobile, WebGL ou la conformité légale. Il n’est ni automatisé ni programmé ; les dossiers `scripts/` et `tests/` sont exclus du déploiement Vercel.
+
+## 02/12/2026 — Recette bêta multi-offres
+La page `beta.html` permet de choisir chacune des onze offres et adapte les missions de recherche, essai et page clé/coffre. Le rapport identifie l'offre réellement testée ; le changement de parcours efface le retour uniquement après confirmation en cas de saisies. Aucun envoi, stockage, paiement, ni appel IA requis. `node tests/beta-offers.cjs` complète la recette historique. Les kits privés et la validation humaine restent distincts.

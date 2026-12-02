@@ -14,6 +14,7 @@ function result(){
  const succeeded=selects.filter(x=>x.value==='Réussie').length;
  const lines=['STUDIO IA — COMPTE RENDU DE BÊTA-TEST',
  'Date du test : '+new Date().toLocaleDateString('fr-FR'),
+ 'Offre testée : '+($('beta-offer-active')?.textContent||'Rédaction & communication'),
  'Missions évaluées : '+finished+' / '+tasks.length,
  'Réussies : '+succeeded+' ; avec difficulté : '+difficult+' ; bloquées : '+blocked,'',
  'Appareil : '+($('beta-device').value||'Non précisé'),
