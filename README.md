@@ -149,3 +149,6 @@ La page `beta.html` permet de choisir chacune des onze offres et adapte les miss
 
 ## 02/12/2026 — Durcissement des six ateliers unifiés
 Corrections ciblées des exports et de la validation, sans changement de charte, d'accès payant ni de fournisseur. Voir [recette des six ateliers](docs/RECETTE_ATELIERS_DURCIS_2026-12-02.md). Tests simulés, recette navigateur réelle restante.
+
+## 02/12/2026 — Évaluation formative IAgile
+16 situations de transfert (4 par formation), correction et preuve pratique, scores première tentative et progression distincts, rapport local. Accès depuis les quatre formations et leurs leçons. Aucune certification ou vente. Recette ciblée moteur/DOM simulé ; navigateur réel restant.
