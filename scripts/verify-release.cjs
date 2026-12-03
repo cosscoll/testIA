@@ -23,6 +23,7 @@ const tests=[
  'tests/product-depth.cjs',
  'tests/vault-offer.cjs',
  'tests/chat-contract.cjs',
+ 'tests/advisor-contact.cjs',
  'tests/account-contract.cjs',
  'tests/payment-contract.cjs',
  'tests/delivery-contract.cjs',

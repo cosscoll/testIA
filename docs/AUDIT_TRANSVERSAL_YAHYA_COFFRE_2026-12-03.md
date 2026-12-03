@@ -7,3 +7,5 @@ Contact : suppression des noms de champs en plus de CSP form-action none ; copie
 Coffre : état de scène absent/non numérique ou ouverture non confirmée ne dévoile pas le module interactif ; les liens statiques restent disponibles. Le statut ne déclare plus le coffre ouvert en se fondant uniquement sur le défilement. Modèle 3D, cinq étiquettes et charte préservés. Sur petits écrans le panneau Yahya défile, la notice de confidentialité reste visible dans le panneau.
 
 Recette ciblée simulée et sans réseau ; rendu réel, fournisseur, tests physiques et audit complet non attestés. Aucun paiement, fournisseur supplémentaire, quota Work/Codex ou automation activé.
+
+Suite UI versionnée : ouverture sans accord, annulation health, reset, fermeture, retrait, filtrage de cartes et préservation de la nouvelle requête ; contact, soumission neutralisée et copie manuelle tardive. 247 assertions API/coffre et 20 contrôles UI simulés.
