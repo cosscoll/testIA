@@ -24,12 +24,12 @@
   '<div class="product-guide-alternative" id="productGuideAlternative" hidden><p>Le modèle IA gratuit n’est pas disponible pour le moment. Aucune réponse simulée ou payante ne sera utilisée.</p><div><a href="'+new URL('guide.html',siteRoot).href+'">Trouver une offre sans IA ↗</a><a href="'+new URL('catalogue.html',siteRoot).href+'">Parcourir les 11 offres ↗</a><button type="button" id="productGuideRecheck">Réessayer la vérification</button></div></div>',
   '<div class="product-guide-messages" id="productGuideMessages" role="log" aria-live="polite" aria-relevant="additions"></div>',
   '<div class="product-guide-choices" id="productGuideChoices" role="group" aria-label="Exemples de projets"></div>',
-  '<form class="product-guide-form" id="productGuideForm">',
+  '<form class="product-guide-form" id="productGuideForm" autocomplete="off">',
   '<label for="productGuideInput">Décrivez votre projet</label>',
   '<div><input id="productGuideInput" type="text" maxlength="400" placeholder="Ex. : Je veux automatiser mes relances…" autocomplete="off" required>',
   '<button type="submit" id="productGuideSend">Envoyer</button></div></form>',
   '<label class="product-guide-consent"><input id="productGuideConsent" type="checkbox"> J’accepte que mes messages soient envoyés au fournisseur d’IA pour obtenir une réponse.</label>',
-  '<p class="product-guide-privacy">N’écrivez aucune information personnelle ou confidentielle. Les réponses sont générées par une IA externe et peuvent être imparfaites. Les offres sont en préparation ; aucun paiement ou inscription n’est disponible.</p>',
+  '<p class="product-guide-local"><a href="'+new URL('guide.html',siteRoot).href+'">Choisir une offre sans IA ↗</a></p><p class="product-guide-privacy">N’écrivez aucune information personnelle ou confidentielle. Les messages consentis sont transmis à une IA externe et peuvent être traités par ce fournisseur. Retirer l’accord efface le dialogue local, pas les transmissions déjà effectuées. Les réponses peuvent être imparfaites. Les offres sont en préparation ; aucun paiement ou inscription n’est disponible.</p>',
   '</section>'
  ].join('');
  document.body.appendChild(root);
@@ -39,7 +39,7 @@
  form=$('productGuideForm'),input=$('productGuideInput'),consent=$('productGuideConsent'),
  send=$('productGuideSend'),status=$('productGuideStatus'),
  alternative=$('productGuideAlternative'),recheck=$('productGuideRecheck');
- let history=[],pending=false,controller=null,healthChecked=false,checking=false,checkedAt=0,canSend=false;
+ let history=[],pending=false,active=null,health=null,healthChecked=false,checkedAt=0,canSend=false;
  const make=(tag,cls,text)=>{
   const el=document.createElement(tag);
   if(cls)el.className=cls;
@@ -74,30 +74,42 @@
   const trial=make('a',null,'Essayer l’atelier gratuit →');trial.href=p.workshop;el.appendChild(trial);messages.appendChild(el);
  };
  const syncControls=()=>{
-  const disabled=pending||!canSend;
+  const disabled=pending||!canSend||!consent.checked;
   send.disabled=disabled;input.disabled=disabled;
   choices.querySelectorAll('button').forEach(x=>x.disabled=disabled);
-  alternative.hidden=canSend||!healthChecked;
+  alternative.hidden=!consent.checked||canSend||!healthChecked;
+  recheck.disabled=Boolean(health)||!consent.checked;
  };
  const setBusy=value=>{pending=value;syncControls();};
+ const cancelMessage=()=>{
+  const r=active;active=null;
+  if(r){r.controller.abort();r.indicator?.remove();r.user?.remove();}
+  setBusy(false);
+ };
+ const cancelHealth=()=>{
+  const r=health;health=null;if(r)r.abort();
+  healthChecked=false;checkedAt=0;canSend=false;syncControls();
+ };
  const getAvailable=async(force=false)=>{
-  if(pending||checking)return;
-  if(!force&&healthChecked&&Date.now()-checkedAt<120000)return;
-  checking=true;healthChecked=true;checkedAt=Date.now();canSend=false;recheck.disabled=true;
+  if(!consent.checked||panel.hidden||pending||health)return;
+  if(!force&&healthChecked&&Date.now()-checkedAt<120000){syncControls();return;}
+  const request=new AbortController();health=request;healthChecked=false;canSend=false;
   setStatus('Vérification du modèle gratuit…');syncControls();
+  const timer=setTimeout(()=>request.abort(),8000);
   try{
-   const r=await fetch(API,{method:'GET',mode:'cors',cache:'no-store'});
+   const r=await fetch(API,{method:'GET',mode:'cors',cache:'no-store',signal:request.signal});
    const data=await r.json();
-   canSend=Boolean(r.ok&&data.ready===true&&data.freeModelOnly===true);
-   setStatus(canSend?'IA générative gratuite disponible':data.reason==='free_model_unavailable'?'Modèle gratuit indisponible actuellement':'Conseiller IA non configuré actuellement');
-  }catch{setStatus('Connexion au conseiller IA indisponible');}
-  finally{checking=false;recheck.disabled=false;}
-  const hadFocusInsideFallback=alternative.contains(document.activeElement);
-  syncControls();
-  if(!panel.hidden && canSend && hadFocusInsideFallback)input.focus();
+   if(health!==request||!consent.checked||panel.hidden)return;
+   canSend=Boolean(r.ok&&data?.ready===true&&data?.freeModelOnly===true);
+   setStatus(canSend?'IA générative gratuite disponible':data?.reason==='free_model_unavailable'?'Modèle gratuit indisponible actuellement':'Conseiller IA non configuré actuellement');
+  }catch{if(health===request)setStatus('Connexion au conseiller IA indisponible');}
+  finally{
+   clearTimeout(timer);
+   if(health===request){health=null;healthChecked=true;checkedAt=Date.now();syncControls();if(canSend&&!panel.hidden)input.focus();}
+  }
  };
  const start=()=>{
-  if(controller){controller.abort();controller=null;}
+  cancelMessage();
   history=[];messages.replaceChildren();
   setBusy(false);
   bubble('Bonjour, je suis Yahya. Je peux vous aider à choisir entre un pack de procédures, une banque d’outils IA ou une formation. Quel est votre objectif ?','bot');
@@ -106,23 +118,23 @@
  const sendMessage=async text=>{
   const value=String(text||'').trim().slice(0,400);
   if(!value||pending)return;
-  if(!canSend){setStatus('Modèle gratuit indisponible : utilisez le catalogue ou réessayez.');return;}
   if(!consent.checked){setStatus('Cochez l’accord d’envoi à l’IA pour commencer.');consent.focus();return;}
-  bubble(value,'user');input.value='';
-  const payload={messages:[...history,{role:'user',content:value}],page:location.pathname+(location.pathname.endsWith('/produit.html')&&catalogue.some(p=>p.id===new URLSearchParams(location.search).get('id'))?'?id='+encodeURIComponent(new URLSearchParams(location.search).get('id')):'')};
-  const request=new AbortController();controller=request;setBusy(true);
+  if(!canSend){setStatus('Modèle gratuit indisponible : utilisez le catalogue ou réessayez.');return;}
+  const user=bubble(value,'user');input.value='';
+  const payload={consent:true,messages:[...history,{role:'user',content:value}],page:location.pathname+(location.pathname.endsWith('/produit.html')&&catalogue.some(p=>p.id===new URLSearchParams(location.search).get('id'))?'?id='+encodeURIComponent(new URLSearchParams(location.search).get('id')):'')};
+  const request={controller:new AbortController(),user,indicator:null};active=request;setBusy(true);
   setStatus('L’IA prépare une réponse…');
-  const indicator=bubble('L’IA réfléchit…','bot');indicator.classList.add('product-guide-thinking');
+  const indicator=bubble('L’IA réfléchit…','bot');indicator.classList.add('product-guide-thinking');request.indicator=indicator;
   try{
-   const timer=setTimeout(()=>request.abort(),26000);
+   const timer=setTimeout(()=>request.controller.abort(),32000);
    let response,data;
    try{
     response=await fetch(API,{method:'POST',mode:'cors',cache:'no-store',
      headers:{'Content-Type':'application/json'},
-     body:JSON.stringify(payload),signal:request.signal});
+     body:JSON.stringify(payload),signal:request.controller.signal});
     data=await response.json();
    }finally{clearTimeout(timer);}
-   if(controller!==request)return;
+   if(active!==request||!consent.checked)return;
    if(!response.ok||!data||typeof data.reply!=='string'||!data.reply.trim()){
     const code=data?.error||'';
     if(response.status===429)throw new Error('Le modèle reçoit trop de demandes. Réessayez plus tard.');
@@ -138,25 +150,26 @@
    setStatus('Réponse générée par IA');
   }catch(err){
    indicator.remove();
-   if(controller!==request)return;
+   if(active!==request||!consent.checked)return;
    input.value=value;
    bubble(err?.name==='AbortError'?'La réponse a pris trop de temps. Réessayez.':
     err instanceof Error&&/trop de demandes|n.est pas encore configuré|attend l.activation|momentanément indisponible|modèle gratuit est indisponible/.test(err.message)?err.message:
     'Connexion à l’IA impossible pour le moment. Réessayez.','bot');
    setStatus('IA momentanément indisponible');
   }finally{
-   if(controller===request){controller=null;setBusy(false);if(!panel.hidden)input.focus();messages.scrollTop=messages.scrollHeight;}
+   if(active===request){active=null;setBusy(false);if(!panel.hidden)input.focus();messages.scrollTop=messages.scrollHeight;}
   }
  };
  const open=value=>{
-  if(!value&&controller){controller.abort();controller=null;messages.querySelectorAll('.product-guide-thinking').forEach(el=>el.remove());setBusy(false);}
+  if(!value){cancelMessage();cancelHealth();setStatus('Conversation interrompue. Réouvrez pour reprendre.');}
   panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));
-  if(value){getAvailable();if(canSend)input.focus();else recheck.focus();}else toggle.focus();
+  if(value){if(consent.checked){getAvailable();if(canSend)input.focus();else close.focus();}else{setStatus('Accord requis avant de contacter le fournisseur');consent.focus();}}else toggle.focus();
  };
  start();
  toggle.addEventListener('click',()=>open(panel.hidden));
  close.addEventListener('click',()=>open(false));
- reset.addEventListener('click',()=>{start();if(canSend)input.focus();setStatus('Nouvelle conversation');});
+ reset.addEventListener('click',()=>{start();input.value='';if(canSend)input.focus();else consent.focus();setStatus('Nouvelle conversation');});
+ consent.addEventListener('change',()=>{if(!consent.checked){cancelHealth();start();input.value='';setStatus('Accord retiré : conversation effacée de cette page.');}else{setStatus('Accord donné. Vérification du modèle gratuit.');getAvailable(true);}});
  recheck.addEventListener('click',()=>getAvailable(true));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();open(false);}});
  document.querySelectorAll('[data-open-product-guide]').forEach(button=>button.addEventListener('click',()=>open(true)));

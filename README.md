@@ -158,3 +158,6 @@ Six cas fictifs, journal des décisions, contrôle de remise en service, reprise
 
 ## 03/12/2026 — IAgile / projets pratiques
 Quatre dossiers de réalisation guidés, seize livrables avec critères et preuves déclaratives, export TXT/JSON et reprise locale. Voir [recette](docs/RECETTE_IAGILE_PROJETS_PRATIQUES_2026-12-03.md). Aucun module premium publié.
+
+## 03/12/2026 — Audit transversal ciblé
+Yahya : consentement avant requête, annulations isolées, catalogue actualisé ; contact : brouillon local sans champs nommés ; coffre : état réel requis avant révélation interactive. Voir [audit](docs/AUDIT_TRANSVERSAL_YAHYA_COFFRE_2026-12-03.md).

@@ -66,3 +66,6 @@
  .product-guide-choices{padding:8px;gap:6px}
  .product-guide-choice{font-size:11px}
 }
+
+/* Petit écran horizontal : conserver l'information de confidentialité et les contrôles. */
+.product-guide-panel{min-height:0;max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain}.product-guide-messages{min-height:72px}.product-guide-local{flex:none;margin:6px 14px 0;font-size:12px}.product-guide-local a{color:inherit;text-decoration:underline;text-underline-offset:3px}.product-guide-privacy{display:block!important;flex:none}.product-guide-consent{flex:none;font-size:12px!important}.product-guide-consent input{width:20px;height:20px}.product-guide-header-actions button{min-width:44px;min-height:44px}.product-guide-choice{min-height:44px}@media(max-height:580px){.product-guide-choices{max-height:90px;overflow-y:auto}.product-guide-panel{height:calc(100dvh - 88px)}}

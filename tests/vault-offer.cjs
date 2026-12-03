@@ -27,7 +27,7 @@ function scenario(product,change){
   scrollY:0,innerWidth:1280,innerHeight:800,
   addEventListener(k,callback){events[k]=callback},
   matchMedia(){return{matches:false}},
-  rotationScene:{getVaultState(){return{open:state.open}},setProgress(){},setVaultProgress(){},setChapter(){}}
+  rotationScene:{getVaultState(){return state.open===null?undefined:{open:state.open}},setProgress(){},setVaultProgress(){},setChapter(){}}
  };
  ids.cinemaVault.getBoundingClientRect=()=>({top:5000-win.scrollY});
  let ready;
@@ -73,6 +73,9 @@ for(const p of base.TESTIA_PRODUCTS){
  assert.equal(scroll(.70).hidden,'true','Pas de vente avant ouverture du coffre');
  assert.equal(scroll(.94,1).inert,false,'Le module devient interactif quand le coffre est ouvert');
  assert.equal(scroll(.94,0).inert,true,'Le module n’est pas interactif si la serrure reste fermée');
+ assert.equal(scroll(.94,null).inert,true,'Scène absente : garder le lien statique');
+ assert.equal(scroll(.94,NaN).inert,true,'État WebGL invalide : garder le lien statique');
+ assert.match(scroll(.94,0).state,/ATTENTE/,'Ne pas annoncer une ouverture non confirmée');
  assert.equal(scroll(.08,1).hidden,'true','Le module se referme au retour');
 }
 const valid=scenario(base.TESTIA_PRODUCTS[0],{sellable:true,price:'49 €',checkoutUrl:'https://buy.stripe.com/test-placeholder'});

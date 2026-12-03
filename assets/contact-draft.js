@@ -25,7 +25,10 @@
       event.preventDefault();
       feedback.textContent='Aucun message envoyé. Utilisez le bouton de copie pour préparer votre brouillon.';
     });
-    let manual=null;
+    let manual=null,revision=0,copyTicket=0;
+    const clearManual=()=>{manual?.remove();manual=null;};
+    const changed=()=>{revision++;clearManual();feedback.textContent='Brouillon modifié. Copiez de nouveau la version actuelle.';};
+    form.addEventListener('input',changed);form.addEventListener('change',changed);copy.disabled=false;
     copy.addEventListener('click',async()=>{
       if(!form.reportValidity()){
         feedback.textContent='Complétez le sujet et le message avant de copier votre brouillon.';
@@ -37,13 +40,16 @@
         feedback.textContent='Le sujet ou le message est trop court.';
         return;
       }
-      const draft='Sujet : '+subject+'\n\n'+body;
+      const draft='Sujet : '+subject+'\n\n'+body,ticket=++copyTicket,version=revision;
+      clearManual();
       try{
         if(!navigator.clipboard?.writeText)throw new Error('clipboard unavailable');
         await navigator.clipboard.writeText(draft);
+        if(ticket!==copyTicket||version!==revision)return;
         feedback.textContent='Brouillon copié. Vous pouvez le coller dans le canal privé de votre choix. Aucun message n’a été envoyé.';
         manual?.remove();manual=null;
       }catch{
+        if(ticket!==copyTicket||version!==revision)return;
         if(!manual){
           manual=document.createElement('textarea');
           manual.id='contactManualDraft';

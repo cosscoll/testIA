@@ -26,6 +26,7 @@ const SYSTEM = [
   'Distinction : un pack procédures fournit des supports métier à personnaliser pour accomplir la tâche ; une banque d’outils regroupe des outils, modèles et méthodes à explorer ; une formation apprend à maîtriser la compétence et réaliser soi-même un projet.',
   'Le pack Conciergerie est un pilote, en validation métier ; les six banques sont en préparation ; les quatre formations sont des présentations et leurs inscriptions NON ouvertes. Aucun achat ni prix confirmé.',
   'Chaque offre dispose d’un atelier gratuit de préparation. Les démonstrations publiques sont : conciergerie = exemple de procédure P01 et décisions métier ; redaction = générateur local de messages ; visuels = composition et export d’une affiche ; web = constructeur local de page HTML ; video = storyboard exportable (pas de génération vidéo/audio) ; automatisation = construction et simulation d’un flux (pas d’exécution réelle) ; analyse = comparaison manuelle de sources (pas de vérification automatique). Formation 3D = brief, agents = évaluation du cadrage, automatisation = laboratoire d’incidents, quotidien = diagnostic. Ces ateliers ne sont pas des cours ou produits premium complets.',
+  'Nouveaux essais publics : Conciergerie = laboratoire de six incidents et journal de reprise ; chaque formation IAgile = quatre cas d’évaluation formative et un dossier de projet guidé à quatre livrables, export TXT/JSON. Preuves déclaratives, pas de certification ni exécution automatique. Les six banques disposent de démonstrateurs locaux distincts des produits privés. Les produits payants et inscriptions restent fermés.',
   'Choisis selon l’intention et le résultat souhaité, pas seulement un mot-clé : utiliser rapidement des outils pour écrire ou créer un site simple → banque redaction ou web ; apprendre à créer un site immersif → formation-3d ; apprendre à concevoir un assistant → formation-agents ; chercher des outils pour réduire les tâches répétitives → automatisation ; apprendre à construire et contrôler un workflow → formation-auto ; débuter et structurer ses usages IA quotidiens → formation-quotidien. Pour un besoin de procédures d’un autre métier que la conciergerie, indique que le pack adapté n’existe pas, sans forcer une recommandation.',
   'Si plusieurs objectifs sont possibles, pose une seule question ciblée sur le livrable attendu ou le souhait de faire soi-même. Si le visiteur a déjà précisé son besoin, recommande une offre principale avec une raison concrète, et une seconde uniquement si elle apporte un bénéfice distinct. Explique les limites de l’essai gratuit et propose de l’essayer. Ne donne pas de lien dans le texte : les boutons sont générés par le site à partir des IDs.',
   'Tu ne peux vendre, réserver, inscrire, facturer, télécharger un cours privé, accéder à des comptes ou parcourir le web. Aucun prix confirmé. Ne prétends jamais avoir effectué une action.',
@@ -145,7 +146,7 @@ async function handler(req,res){
   if(!Number.isSafeInteger(size)||size<0)return respond(res,400,{error:'invalid_payload'},origin);
   if(size>9000)return respond(res,413,{error:'too_large'},origin);
   const media=String(req.headers?.['content-type']||'').split(';')[0].trim().toLowerCase();
-  if(media&&media!=='application/json')return respond(res,415,{error:'invalid_payload'},origin);
+  if(media!=='application/json')return respond(res,415,{error:'invalid_payload'},origin);
   let body=req.body;
   // Contrôler aussi le corps reçu, même si Content-Length est absent ou inexact.
   try{
@@ -156,6 +157,7 @@ async function handler(req,res){
     if(typeof body==='string')body=JSON.parse(body);
   }catch{return respond(res,400,{error:'invalid_payload'},origin)}
   if(!body||typeof body!=='object'||Array.isArray(body))return respond(res,400,{error:'invalid_payload'},origin);
+  if(body.consent!==true)return respond(res,400,{error:'consent_required'},origin);
   const messages=validateMessages(body.messages);
   if(!messages)return respond(res,400,{error:'invalid_conversation'},origin);
   const auth=process.env.AI_GATEWAY_API_KEY||req.headers?.['x-vercel-oidc-token']||process.env.VERCEL_OIDC_TOKEN;
@@ -163,7 +165,9 @@ async function handler(req,res){
   let isFree=false;
   try{isFree=await freeModelStillFree()}catch{}
   if(!isFree)return respond(res,503,{error:'free_model_unavailable'},origin);
-  const context=typeof body.page==='string'&&body.page.length<170&&/^\/[a-z0-9/_?=.-]*$/i.test(body.page)?body.page:'/';
+  const page=typeof body.page==='string'?body.page:'';
+  const productMatch=page.match(/^\/produit\.html\?id=([a-z0-9-]+)$/);
+  const context=productMatch&&Object.hasOwn(OFFERS,productMatch[1])?'/produit.html?id='+productMatch[1]:Object.values(OFFERS).some(p=>p.url===page)?page:['/','/index.html','/catalogue.html','/contact.html','/ressources.html','/guide.html'].includes(page)?page:'/';
   try{
     const response=await fetch(GATEWAY+'/chat/completions',{
       method:'POST',

@@ -122,7 +122,8 @@
   let reveal=Math.max(0,Math.min(1,(scrollFraction-.76)/.17));
   const sceneState=window.rotationScene?.getVaultState?.();
   // Révélation seulement lorsque le vrai couvercle a suffisamment tourné.
-  if(!fallback&&!reduced&&sceneState){
+  if(!fallback&&!reduced&&(!sceneState||!Number.isFinite(sceneState.open)))reveal=0;
+  if(!fallback&&!reduced&&sceneState&&Number.isFinite(sceneState.open)){
    const actualOpen=Math.max(0,Math.min(1,(sceneState.open-.83)/.14));
    reveal=Math.min(reveal,actualOpen);
    // Limite de synchronisation pour éviter une boucle permanente si WebGL s'arrête.
@@ -288,7 +289,7 @@
    const offerRevealed=updateOffer(fraction,vaultProgress);
    const next=staticMode?'COFFRE — APERÇU STATIQUE':
     offerRevealed?'VOTRE OFFRE EST DÉVOILÉE':
-    vaultProgress>.92?'LE COFFRE EST OUVERT':
+    vaultProgress>.92?(Number.isFinite(window.rotationScene?.getVaultState?.()?.open)&&window.rotationScene.getVaultState().open>=.975?'LE COFFRE EST OUVERT':'OUVERTURE EN ATTENTE — LIENS DISPONIBLES'):
     vaultProgress>.72?'LA SERRURE TOURNE':
     vaultProgress>.43?'LA CLÉ ENTRE DANS LA SERRURE':'LE COFFRE EST FERMÉ';
    // Ne pas réannoncer un statut identique à chaque événement de défilement.
