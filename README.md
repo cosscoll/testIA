@@ -155,3 +155,6 @@ Corrections ciblées des exports et de la validation, sans changement de charte,
 
 ## 03/12/2026 — Pack Conciergerie / laboratoire d'incidents
 Six cas fictifs, journal des décisions, contrôle de remise en service, reprise après incident et export local. Le registre de rotation refuse les états incohérents. Voir [recette LIV-07](docs/RECETTE_CONCIERGERIE_INCIDENTS_2026-12-03.md). Aucun accès marchand ou fichier premium publié.
+
+## 03/12/2026 — IAgile / projets pratiques
+Quatre dossiers de réalisation guidés, seize livrables avec critères et preuves déclaratives, export TXT/JSON et reprise locale. Voir [recette](docs/RECETTE_IAGILE_PROJETS_PRATIQUES_2026-12-03.md). Aucun module premium publié.

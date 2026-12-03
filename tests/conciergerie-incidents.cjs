@@ -50,7 +50,7 @@ console.log('OK — '+n+' contrôles conciergerie : états, preuves, incidents, 
 const res=fs.readFileSync(path.join(dir,'../../assets/resources-data.js'),'utf8'),browser={};
 vm.runInNewContext(fs.readFileSync(path.join(dir,'../../assets/data.js'),'utf8'),{window:browser},{timeout:2000});
 vm.runInNewContext(res,{window:browser},{timeout:2000});
-check(browser.STUDIO_RESOURCES.length===44,'44 ressources');
+check(browser.STUDIO_RESOURCES.length===45,'45 ressources');
 check(browser.STUDIO_RESOURCES.some(r=>r.id==='p-incidents'&&r.url.endsWith('atelier-incidents.html')),'bibliothèque incidents');
 check(browser.STUDIO_RESOURCES.some(r=>r.id==='f-transfert'&&r.url.endsWith('evaluation-transfert.html')),'bibliothèque IAgile');
 const pack=read('pack-conciergerie.html');
