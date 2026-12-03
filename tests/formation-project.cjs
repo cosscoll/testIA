@@ -29,3 +29,41 @@ for(const raw of [null,{}, {schema:2,id:'3d'}, {...core.create('3d'),id:'__proto
 for(const str of ['{',' '.repeat(40001)]){let failed=false;try{core.importJson(str)}catch{failed=true}check(failed,'format ou taille');}
 const html=fs.readFileSync(path.join(dir,'projet-pratique.html'),'utf8'),js=fs.readFileSync(path.join(dir,'projet-pratique.js'),'utf8');
 check(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),'CSP');check(!/fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|innerHTML/.test(js),'aucun réseau');console.log('OK — '+n+' contrôles moteur et intégration des projets IAgile.');
+
+async function interactions(){
+ const vm=require('node:vm'),nodes={};
+ class El{
+  constructor(){this.value='';this.textContent='';this.children=[];this.events={};this.disabled=false;this.files=[];}
+  set id(v){this._id=v;nodes[v]=this;}get id(){return this._id;}
+  append(...x){this.children.push(...x);}replaceChildren(){this.children=[];}
+  addEventListener(k,fn){this.events[k]=fn;}setAttribute(){}focus(){}click(){}remove(){}
+ }
+ for(const [,id] of html.matchAll(/id="([^"]+)"/g))nodes[id]=new El();
+ const $=id=>nodes[id],body=new El();let allow=false,files=[],urls=0,revoked=0;
+ vm.runInNewContext(js,{document:{getElementById:$,createElement:()=>new El(),body},location:{hash:'#agents'},window:{confirm:()=>allow},URL:{createObjectURL(b){files.push(b.content);urls++;return'blob:demo'},revokeObjectURL(){revoked++}},Blob:class{constructor(parts){this.content=parts[0]}},setTimeout:fn=>fn()},{timeout:2000});
+ const input=(id,value,event='input')=>{$(id).value=value;return $(id).events[event]();};
+ check($('project-active').textContent===core.tracks[1].project,'deep link');
+ check($('project-export').disabled&&$('project-json').disabled,'exports initiaux');
+ input('state-0','reviewed','change');check($('state-0').value==='todo','refus étape vide');
+ input('project-name','Projet fictif');
+ for(let i=0;i<4;i++){input('work-'+i,'Livrable '+i);input('proof-'+i,'Preuve '+i);input('state-'+i,'reviewed','change');}
+ check($('project-progress').textContent.startsWith('4 / 4')&&$('project-result').textContent.includes('revue externe'),'quatre étapes relues');
+ $('project-export').events.click();$('project-json').events.click();
+ check(files.length===2&&urls===revoked&&files[0].includes('déclaré relu'),'exports');
+ const saved=files[1];input('proof-1','Preuve modifiée');check($('state-1').value==='doing','modification invalide');
+ input('project-name','Autre projet');check($('project-progress').textContent.startsWith('0 / 4'),'renommage invalide');
+ input('project-track','auto','change');$('project-load').events.click();check($('project-active').textContent===core.tracks[1].project,'changement annulé');
+ $('project-import').files=[{size:saved.length,text:async()=>saved}];await $('project-import').events.change();
+ check($('project-name').value==='Autre projet'&&$('project-message').textContent.includes('annulé'),'import annulé');
+ allow=true;$('project-import').files=[{size:saved.length,text:async()=>saved}];await $('project-import').events.change();
+ check($('project-progress').textContent.startsWith('4 / 4')&&$('project-name').value==='Projet fictif','reprise exacte');
+ let finish;$('project-import').files=[{size:saved.length,text:()=>new Promise(r=>finish=r)}];const late=$('project-import').events.change();input('work-0','Modification récente');finish(saved);await late;
+ check($('work-0').value==='Modification récente'&&$('state-0').value==='doing','import tardif ignoré');
+ $('project-import').files=[{size:40001,text:async()=>saved}];await $('project-import').events.change();check($('project-message').textContent.includes('trop volumineux'),'limite fichier');
+ $('project-import').files=[{size:2,text:async()=>'{'}];await $('project-import').events.change();check($('project-message').textContent.includes('Import refusé')&&$('work-0').value==='Modification récente','import invalide conserve');
+ allow=false;$('project-reset').events.click();check($('work-0').value==='Modification récente','reset annulé');
+ allow=true;$('project-reset').events.click();check($('project-name').value===''&&$('project-json').disabled,'reset confirmé');
+ input('project-track','quotidien','change');$('project-load').events.click();check($('project-active').textContent===core.tracks[3].project,'autre parcours');
+ console.log('OK — '+n+' contrôles cumulés moteur, intégration et interactions simulées.');
+}
+interactions().catch(e=>{console.error(e);process.exitCode=1;});

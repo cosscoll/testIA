@@ -84,14 +84,14 @@ function draw(){
   card.append(label,work,pl,proof,sl,select,feedback);steps.append(card);
  });update();
 }
-title.addEventListener('input',()=>{revision++;s.title=title.value.slice(0,120);update();});
-chooser.disabled=false;chooser.addEventListener('change',update);load.addEventListener('click',()=>{if(!lookup(chooser.value))return;if(!confirmChange()){chooser.value=s.id;update();return;}s=create(chooser.value);draw();$('project-active').focus();});
-$('project-reset').addEventListener('click',()=>{if(confirmChange()){s=create(s.id);draw();}});
+title.addEventListener('input',()=>{revision++;const next=title.value.slice(0,120);if(next!==s.title){s.title=next;for(let i=0;i<s.steps.length;i++){if(s.steps[i].state==='reviewed'){s.steps[i].state='doing';$('state-'+i).value='doing';}}}update();});
+chooser.disabled=false;chooser.addEventListener('change',update);load.addEventListener('click',()=>{if(!lookup(chooser.value))return;if(!confirmChange()){chooser.value=s.id;update();return;}s=create(chooser.value);$('project-message').textContent='Nouveau dossier.';draw();$('project-active').focus();});
+$('project-reset').addEventListener('click',()=>{if(confirmChange()){s=create(s.id);$('project-message').textContent='Dossier réinitialisé.';draw();}});
 function download(content,ext,mime){const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=node('a','');a.href=url;a.download='iagile-projet-'+s.id+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('project-export').addEventListener('click',()=>{if(dirty())download(report(s),'txt','text/plain;charset=utf-8');});
 $('project-json').addEventListener('click',()=>{if(dirty())download(JSON.stringify(validate(s),null,2),'json','application/json');});
 $('project-import').addEventListener('change',async()=>{const control=$('project-import'),file=control.files?.[0];if(!file)return;const ticket=++revision;control.value='';
- try{if(file.size>40000)throw Error('Fichier trop volumineux.');const text=await file.text();if(ticket!==revision)return;const next=importJson(text);if(!confirmChange())return;s=next;draw();$('project-message').textContent='Dossier importé. Les preuves sont déclaratives.';}
+ try{if(file.size>40000)throw Error('Fichier trop volumineux.');const text=await file.text();if(ticket!==revision)return;const next=importJson(text);if(!confirmChange()){$('project-message').textContent='Import annulé. Le dossier actuel est conservé.';return;}s=next;draw();$('project-message').textContent='Dossier importé. Les preuves sont déclaratives.';}
  catch(e){if(ticket===revision)$('project-message').textContent='Import refusé : '+e.message;}
 });
 root.hidden=false;draw();
