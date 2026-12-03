@@ -18,7 +18,7 @@ async function issueDelivery({token,resourceId,verifyIdentity,findAccess,signPri
   // the adapter must check payment, account, product, resource and grant state.
   const access=await findAccess(identity.subject,resourceId);
   const now=clock();
-  if(!Number.isSafeInteger(now))return deny(503,'service_unavailable');
+  if(!Number.isSafeInteger(now)||now<=0)return deny(503,'service_unavailable');
   if(!access||access.subject!==identity.subject||access.resourceId!==resourceId||access.active!==true)return deny(403,'access_denied');
   if(typeof access.objectKey!=='string'||!access.objectKey||access.objectKey.length>1024)return deny(503,'service_unavailable');
   if(access.expiresAt!==null&&(!Number.isSafeInteger(access.expiresAt)||access.expiresAt<=now))return deny(403,'access_denied');
@@ -30,6 +30,13 @@ async function issueDelivery({token,resourceId,verifyIdentity,findAccess,signPri
   if(!result||result.resourceId!==resourceId||result.objectKey!==access.objectKey||!Number.isSafeInteger(result.expiresAt)||!Number.isSafeInteger(finished)||finished<now||result.expiresAt<=finished||result.expiresAt>now+seconds*1000)return deny(503,'service_unavailable');
   const url=new URL(result.url);
   if(url.protocol!=='https:'||url.origin!==origin||url.username||url.password||url.hash||!url.search||url.pathname==='/')return deny(503,'service_unavailable');
+  // Recheck the trusted access view after signing; discard the link if a grant,
+  // customer, payment or resource has been withdrawn or changed in the meantime.
+  const current=await findAccess(identity.subject,resourceId);
+  const checkedAt=clock();
+  if(!Number.isSafeInteger(checkedAt)||checkedAt<finished||result.expiresAt<=checkedAt)return deny(503,'service_unavailable');
+  if(!current||current.subject!==identity.subject||current.resourceId!==resourceId||current.active!==true||current.objectKey!==access.objectKey)return deny(403,'access_denied');
+  if(current.expiresAt!==null&&(!Number.isSafeInteger(current.expiresAt)||current.expiresAt<result.expiresAt))return deny(403,'access_denied');
   return {status:200,code:'delivery_ready',url:url.href,expiresAt:result.expiresAt};
  }catch{return deny(503,'service_unavailable');}
 }
