@@ -2,6 +2,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
+if(typeof document==='undefined')return;
 const root=$('pilot-review');if(!root)return;
 const rows=[...root.querySelectorAll('[data-review-case]')];
 const choices=['Non testé','Conforme','À adapter','Bloquant'];
@@ -38,6 +39,7 @@ $('pilot-export').addEventListener('click',()=>{
  $('pilot-feedback').textContent='Compte rendu téléchargé localement. Aucun envoi.';
 });
 $('pilot-reset').addEventListener('click',()=>{
+ if(summarize(entries().map(e=>e[1])).tested&&!window.confirm('Effacer vos évaluations ? Exportez votre compte rendu avant de continuer.'))return;
  rows.forEach(row=>row.querySelector('select').value='Non testé');update();$('pilot-feedback').textContent='Évaluations réinitialisées.';
 });
 update();

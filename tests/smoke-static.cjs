@@ -128,7 +128,7 @@ for(const product of browser.TESTIA_PRODUCTS){
  verify(exists(resolve('index.html',detail.page)),'Page originale absente : '+product.id);
 }
 vm.runInNewContext(read('assets/resources-data.js'),{window:browser},{timeout:1000});
-verify(browser.STUDIO_RESOURCES.length===42,'La bibliothèque doit présenter 26 ressources importées + 11 ateliers de fiches + 5 ateliers pratiques supplémentaires');
+verify(browser.STUDIO_RESOURCES.length===44,'La bibliothèque doit présenter 42 ressources précédentes + 2 nouveaux ateliers');
 vm.runInNewContext(read('assets/product-depth-data.js'),{window:browser},{timeout:1000});
 verify(Object.keys(browser.STUDIO_PRODUCT_DEPTH).length===11,'Chaque offre doit avoir un atelier');
 for(const product of browser.TESTIA_PRODUCTS){

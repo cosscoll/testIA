@@ -7,3 +7,5 @@ Cas : intervenant non confirmé, qualité ménage, accès, linge, anomalie techn
 Recette : tests ciblés du moteur, des liaisons, des transitions, du journal et des interactions avec DOM simulé. Pas de collecte, pas de réseau dans le module. La charte orange/crème est reprise sur cette page autonome, aucune scène 3D ni parcours marchand modifiés. Les tests navigateur réels, logiciels de registre tiers et validation par un professionnel restent nécessaires. Aucun accès aux fichiers privés n'a été supposé sur ce sprint. Aucun paiement, aucun contact externe ou activation.
 
 Itération de sécurité : à saturation du journal, le dossier fictif redevient bloqué et les justificatifs/contrôles ne sont plus présentés comme confirmés. La saturation est tracée dans la dernière ligne. Le changement de cas réinitialise aussi le message de décision.
+
+Intégration transversale : bibliothèque de 44 ressources (laboratoire d'incidents et évaluation IAgile ajoutés), neuvième cas de recette métier sur incident/réouverture, confirmation avant effacement de la grille. La grille demeure une évaluation des exemples publics et non une acceptation du pack privé.

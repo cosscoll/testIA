@@ -46,3 +46,22 @@ click('reopen');check(nodes['inc-status'].dataset.eligible==='false'&&nodes['inc
 nodes['inc-case'].value='acces';nodes['inc-case'].events.change();nodes['inc-load'].events.click();check(nodes['inc-title'].textContent===core.cases[0].title,'annulation conserve');
 allow=true;nodes['inc-case'].value='acces';nodes['inc-case'].events.change();nodes['inc-load'].events.click();check(nodes['inc-title'].textContent===core.cases[2].title&&nodes['inc-export'].disabled,'changement confirmé');
 console.log('OK — '+n+' contrôles conciergerie : états, preuves, incidents, rotations, liens et DOM simulé.');
+
+const res=fs.readFileSync(path.join(dir,'../../assets/resources-data.js'),'utf8'),browser={};
+vm.runInNewContext(fs.readFileSync(path.join(dir,'../../assets/data.js'),'utf8'),{window:browser},{timeout:2000});
+vm.runInNewContext(res,{window:browser},{timeout:2000});
+check(browser.STUDIO_RESOURCES.length===44,'44 ressources');
+check(browser.STUDIO_RESOURCES.some(r=>r.id==='p-incidents'&&r.url.endsWith('atelier-incidents.html')),'bibliothèque incidents');
+check(browser.STUDIO_RESOURCES.some(r=>r.id==='f-transfert'&&r.url.endsWith('evaluation-transfert.html')),'bibliothèque IAgile');
+const pack=read('pack-conciergerie.html');
+check((pack.match(/data-review-case=/g)||[]).length===9&&pack.includes('id="pilot-count">0 / 9'),'neuf cas de recette');
+const reviewNodes=Object.fromEntries(['pilot-review','pilot-count','pilot-ok','pilot-adapt','pilot-blocked','pilot-result','pilot-export','pilot-reset','pilot-feedback'].map(id=>[id,new El()]));
+const rows=Array.from({length:9},(_,i)=>{const row=new El(),select=new El();row.dataset.reviewCase='Cas '+(i+1);select.value='Non testé';row.querySelector=()=>select;return row;});
+reviewNodes['pilot-review'].querySelectorAll=()=>rows;let consent=false;
+vm.runInNewContext(read('assets/pack-pilot-review.js'),{document:{getElementById:id=>reviewNodes[id]},window:{confirm:()=>consent}},{timeout:2000});
+check(reviewNodes['pilot-count'].textContent==='0 / 9'&&reviewNodes['pilot-export'].disabled,'recette initiale');
+rows[8].querySelector().value='Bloquant';rows[8].querySelector().events.change();
+check(reviewNodes['pilot-count'].textContent==='1 / 9'&&reviewNodes['pilot-blocked'].textContent==='1','neuvième cas bloquant');
+reviewNodes['pilot-reset'].events.click();check(rows[8].querySelector().value==='Bloquant','annulation reset');
+consent=true;reviewNodes['pilot-reset'].events.click();check(rows.every(row=>row.querySelector().value==='Non testé')&&reviewNodes['pilot-count'].textContent==='0 / 9','reset confirmé');
+console.log('OK — '+n+' contrôles cumulés, bibliothèque et grille de recette incluses.');
