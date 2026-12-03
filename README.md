@@ -152,3 +152,6 @@ Corrections ciblées des exports et de la validation, sans changement de charte,
 
 ## 02/12/2026 — Évaluation formative IAgile
 16 situations de transfert (4 par formation), correction et preuve pratique, scores première tentative et progression distincts, rapport local. Accès depuis les quatre formations et leurs leçons. Aucune certification ou vente. Recette ciblée moteur/DOM simulé ; navigateur réel restant.
+
+## 03/12/2026 — Pack Conciergerie / laboratoire d'incidents
+Six cas fictifs, journal des décisions, contrôle de remise en service, reprise après incident et export local. Le registre de rotation refuse les états incohérents. Voir [recette LIV-07](docs/RECETTE_CONCIERGERIE_INCIDENTS_2026-12-03.md). Aucun accès marchand ou fichier premium publié.

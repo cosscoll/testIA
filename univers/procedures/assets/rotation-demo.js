@@ -4,6 +4,8 @@ function evaluateRotation(s){
  const parse=t=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t)?Number(t.slice(0,2))*60+Number(t.slice(3)):NaN;
  const depart=parse(s.depart),arrival=parse(s.arrival),duration=Number(s.duration),buffer=Number(s.buffer);
  const errors=[];
+ if(['confirmed','done','checked','incident'].some(k=>typeof s[k]!=='boolean'))errors.push('Les états de suivi doivent être explicites.');
+ if((s.done&&!s.confirmed)||(s.checked&&!s.done))errors.push('États incompatibles : confirmer la mission, terminer la prestation, puis contrôler.');
  if(!Number.isFinite(depart)||!Number.isFinite(arrival)||arrival<=depart)errors.push('Les heures doivent décrire une rotation sur la même journée, avec arrivée après départ.');
  if(String(s.duration??'').trim()===''||String(s.buffer??'').trim()===''||!Number.isInteger(duration)||duration<15||duration>480||!Number.isInteger(buffer)||buffer<0||buffer>120)errors.push('Durée de prestation : 15 à 480 min ; marge : 0 à 120 min.');
  if(errors.length)return {status:'Invalide',available:null,remaining:null,alerts:errors};
@@ -17,12 +19,15 @@ function evaluateRotation(s){
  return {status,available,remaining,alerts:errors};
 }
 function csvRow(s,r){
+ if(r.status==='Invalide')return '';
  const fields=['Logement fictif','Départ','Arrivée','Prestation min','Marge min','Créneau min','Solde min','Mission confirmée','Prestation terminée','Contrôle validé','Incident bloquant','Statut pédagogique'];
  const yes=b=>b?'Oui':'Non';
  const values=['LOGEMENT-DEMO',s.depart,s.arrival,s.duration,s.buffer,r.available,r.remaining,yes(s.confirmed),yes(s.done),yes(s.checked),yes(s.incident),r.status];
  const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  return '\ufeff'+fields.map(quote).join(';')+'\r\n'+values.map(quote).join(';')+'\r\n';
 }
+if(typeof module!=='undefined'&&module.exports)module.exports={evaluateRotation,csvRow};
+if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id);
 const form=$('rotation-demo-form');if(!form)return;
 const fields=['depart','arrival','duration','buffer','confirmed','done','checked','incident'];

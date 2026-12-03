@@ -18,6 +18,7 @@ const tests=[
  'tests/beta-readiness.cjs',
  'tests/beta-offers.cjs',
  'tests/formation-transfer.cjs',
+ 'tests/conciergerie-incidents.cjs',
  'tests/product-depth.cjs',
  'tests/vault-offer.cjs',
  'tests/chat-contract.cjs',
