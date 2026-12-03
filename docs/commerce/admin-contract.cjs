@@ -13,7 +13,7 @@ async function administer({token,request,verifyIdentity,readPermissions,transact
   const actor=await verifyIdentity(token);
   if(!actor||!id(actor.subject)||actor.anonymous!==false)return {status:401,code:'authentication_required'};
   const rule=rules.get(request?.action);
-  if(!rule||!id(request.targetId)||!id(request.requestId)||!Number.isSafeInteger(request.expectedVersion)||request.expectedVersion<0||typeof request.reason!=='string'||request.reason.trim().length<10||request.reason.length>500||request.confirm!==true)return {status:400,code:'invalid_request'};
+  if(!rule||!id(request.targetId)||!id(request.requestId)||!Number.isSafeInteger(request.expectedVersion)||request.expectedVersion<0||request.expectedVersion>=Number.MAX_SAFE_INTEGER||typeof request.reason!=='string'||request.reason.trim().length<10||request.reason.length>500||request.confirm!==true)return {status:400,code:'invalid_request'};
   const permissions=await readPermissions(actor.subject);
   if(!Array.isArray(permissions)||!permissions.includes(rule.permission))return {status:403,code:'forbidden'};
   // The adapter MUST recheck permission and session, lock target, deduplicate request

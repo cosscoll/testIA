@@ -161,3 +161,6 @@ Quatre dossiers de réalisation guidés, seize livrables avec critères et preuv
 
 ## 03/12/2026 — Audit transversal ciblé
 Yahya : consentement avant requête, annulations isolées, catalogue actualisé ; contact : brouillon local sans champs nommés ; coffre : état réel requis avant révélation interactive. Voir [audit](docs/AUDIT_TRANSVERSAL_YAHYA_COFFRE_2026-12-03.md).
+
+## 03/12/2026 — Sélection et préparation commerciale
+Comparatif détaillé, reprise JSON locale et confirmations ; contrats compte, paiement et administration renforcés sans activation. Voir [recette](docs/RECETTE_SELECTION_COMMERCE_2026-12-03.md).

@@ -3,6 +3,7 @@
 const button=document.getElementById('account-check'),status=document.getElementById('account-status'),title=document.getElementById('account-status-title');
 if(!button||!status||!title)return;
 async function check(){
+ if(button.disabled)return;
  button.disabled=true;title.textContent='Vérification';status.textContent='Contrôle du service en cours…';
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
  try{
@@ -13,5 +14,5 @@ async function check(){
  }catch{title.textContent='Vérification indisponible';status.textContent='Impossible de joindre le service. Aucun accès ni achat possible depuis cette page.';}
  finally{clearTimeout(timer);button.disabled=false;}
 }
-button.addEventListener('click',check);
+button.addEventListener('click',check);button.disabled=false;
 })();

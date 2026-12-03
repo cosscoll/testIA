@@ -6,6 +6,7 @@
  */
 'use strict';
 const isId=v=>typeof v==='string'&&v.length>0&&v.length<=200&&v.trim()===v;
+const PRODUCTS=new Set(['conciergerie','redaction','visuels','web','video','automatisation','analyse','formation-3d','formation-agents','formation-auto','formation-quotidien']);
 const money=v=>Number.isSafeInteger(v)&&v>0;
 const statuses=new Set(['pending','paid','cancelled','refunded','disputed']);
 const terminal=new Set(['cancelled','refunded','disputed']);
@@ -14,7 +15,7 @@ function reconcile(order,evidence){
  if(!isId(evidence.eventId)||!isId(evidence.paymentRef)||!isId(order.id)||!isId(order.customerId)||!isId(order.paymentRef)||!statuses.has(order.status)||!statuses.has(evidence.status))return {code:'invalid'};
  if(evidence.orderId!==order.id||evidence.paymentRef!==order.paymentRef)return {code:'mismatch'};
  if(order.currency!=='EUR'||evidence.currency!==order.currency||!money(order.totalMinor)||evidence.expectedMinor!==order.totalMinor)return {code:'mismatch'};
- if(!Array.isArray(order.items)||!order.items.length||!order.items.every(i=>i&&isId(i.productId)&&money(i.amountMinor))||new Set(order.items.map(i=>i.productId)).size!==order.items.length||order.items.reduce((s,i)=>s+i.amountMinor,0)!==order.totalMinor)return {code:'invalid_order'};
+ if(!Array.isArray(order.items)||!order.items.length||order.items.length>PRODUCTS.size||!order.items.every(i=>i&&PRODUCTS.has(i.productId)&&money(i.amountMinor))||new Set(order.items.map(i=>i.productId)).size!==order.items.length||order.items.reduce((s,i)=>s+i.amountMinor,0)!==order.totalMinor)return {code:'invalid_order'};
  if(terminal.has(order.status))return {code:'terminal',status:order.status};
  if(evidence.status==='pending')return {code:'no_change',status:order.status};
  if(terminal.has(evidence.status))return {code:'revoke',status:evidence.status,orderId:order.id};
