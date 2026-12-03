@@ -27,6 +27,7 @@ for(const c of core.cases){
 }
 for(const x of ['','__proto__','constructor',null])check(core.create(x)===null,'cas invalide');
 const cap=core.create('retard');for(let i=0;i<250;i++)core.step(cap,'release');check(cap.log.length===200&&!core.status(cap).eligible,'limite journal');
+const full=core.create('retard');for(const a of flow)core.step(full,a);check(core.status(full).eligible,'fin avant limite');while(full.log.length<200)core.step(full,'release');check(!core.status(full).eligible&&!core.status(full).proof,'limite invalide une décision finale');check(core.report(full).includes('Limite du journal atteinte'),'limite tracée');
 const normal={depart:'10:00',arrival:'16:00',duration:180,buffer:45,confirmed:true,done:true,checked:true,incident:false};
 const r=rotation.evaluateRotation(normal);check(r.status==='Validable'&&r.available===360&&r.remaining===135,'rotation normale');
 for(const x of [{confirmed:false},{done:false},{checked:'true'},{arrival:'09:00'},{duration:''}]){const s={...normal,...x};const v=rotation.evaluateRotation(s);check(v.status==='Invalide'&&rotation.csvRow(s,v)==='','rotation incohérente');}

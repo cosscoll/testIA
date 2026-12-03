@@ -26,6 +26,7 @@ function step(state,action){
  if(!accepted){state.rejected++;detail='Action refusée : '+labels[p]+'. Respectez les étapes et les preuves nécessaires.';}
  if(accepted&&(action==='fail'||action==='reopen'))state.cycle++;
  if(accepted)state.phase=next;
+ if(state.log.length===199){state.phase='blocked';state.cycle++;detail+=' Limite du journal atteinte : dossier bloqué, aucune décision finale maintenue.';}
  state.log.push({seq:state.log.length+1,cycle:state.cycle,action,accepted,detail});
  return accepted;
 }
@@ -60,7 +61,7 @@ function render(){
 function replace(id){
  if(!lookup(id))return;
  if(state.attempts&&!window.confirm('Effacer le journal de cette simulation ? Exportez-le avant de changer ou réinitialiser.')){select.value=state.id;render();return;}
- state=create(id);select.value=id;render();$('inc-title').focus();
+ state=create(id);select.value=id;$('inc-announcement').textContent='Nouveau journal fictif.';render();$('inc-title').focus();
 }
 select.disabled=false;select.value=state.id;select.addEventListener('change',()=>{load.disabled=!lookup(select.value)||select.value===state.id;});
 load.addEventListener('click',()=>replace(select.value));
