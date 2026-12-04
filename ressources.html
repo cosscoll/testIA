@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./assets/resource-hub.css">
 <link rel="stylesheet" href="./assets/unified-advisor.css">
 <script defer src="./assets/resources-data.js"></script>
-<script defer src="./assets/resource-hub.js"></script>
+<script defer src="./assets/resource-hub.js?v=20261204-r2"></script>
 <script defer src="./assets/site.js"></script>
 <link rel="stylesheet" href="./assets/charte-control-03.css">
 </head><body class="obscure-pop">
@@ -38,7 +38,7 @@
    <div class="resource-breadcrumb"><a href="./index.html">ACCUEIL</a><span>/</span> RESSOURCES</div>
    <span class="resource-label">01 / EXPLORER AVANT DE CHOISIR</span>
    <h1>De la pratique.<br><em>Pas du bruit.</em></h1>
-   <p>Une bibliothèque avec les 26 ressources initialement importées et 11 nouveaux ateliers d’essai, pour comprendre et tester les produits avant toute vente. Choisissez un univers : vous ne verrez que ses ressources.</p>
+   <p>Une bibliothèque de <strong id="resource-total">45</strong> ressources publiques pour comprendre et tester les produits avant toute vente. Choisissez un univers : vous ne verrez que ses ressources.</p>
   </div></section>
   <section class="resource-shell" aria-labelledby="categoryTitle">
    <div class="resource-section-title"><div><span class="small-eyebrow">LES TROIS UNIVERS</span><h2 id="categoryTitle">Par quoi voulez-vous commencer ?</h2></div><p>Trois portes, une bibliothèque. Les produits restent dans le catalogue.</p></div>
@@ -46,17 +46,17 @@
     <a class="resource-door" data-type="procedures" href="./ressources.html?type=procedures">
      <span class="resource-door-number">01 / AGIR</span><h3>Packs<br>procédures.</h3>
      <p>Des exemples métier et la démonstration de la clé 3D.</p>
-     <span class="resource-door-end"><span>6 RESSOURCES PUBLIQUES</span><span>↗</span></span>
+     <span class="resource-door-end"><span data-resource-count="procedures">7 RESSOURCES PUBLIQUES</span><span>↗</span></span>
     </a>
     <a class="resource-door" data-type="outils" href="./ressources.html?type=outils">
      <span class="resource-door-number">02 / EXPLORER</span><h3>Banques<br>d’outils IA.</h3>
-     <p>Des méthodes concrètes, un outil gratuit et des démonstrations interactives.</p>
-     <span class="resource-door-end"><span>19 RESSOURCES PUBLIQUES</span><span>↗</span></span>
+     <p>Six ateliers spécialisés, des méthodes concrètes et des démonstrations interactives.</p>
+     <span class="resource-door-end"><span data-resource-count="outils">24 RESSOURCES PUBLIQUES</span><span>↗</span></span>
     </a>
     <a class="resource-door" data-type="formations" href="./ressources.html?type=formations">
      <span class="resource-door-number">03 / APPRENDRE</span><h3>Formations<br>IA.</h3>
      <p>Des exercices et des diagnostics pour tester les compétences enseignées.</p>
-     <span class="resource-door-end"><span>12 RESSOURCES PUBLIQUES</span><span>↗</span></span>
+     <span class="resource-door-end"><span data-resource-count="formations">14 RESSOURCES PUBLIQUES</span><span>↗</span></span>
     </a>
    </div>
    <div class="resource-curated">
@@ -94,7 +94,7 @@
    </div>
   </section>
  </div>
- <div class="resource-legal-note"><p>Les ressources de cette bibliothèque proviennent des trois projets d’origine. Les démonstrations 3D peuvent utiliser WebGL et des bibliothèques externes ; une connexion et un navigateur compatible peuvent être nécessaires. Aucun paiement n’est activé ici.</p></div>
+ <noscript><section class="resource-shell" aria-label="Liste des ressources sans JavaScript"><h2>Les 45 ressources publiques</h2><p>Le filtrage nécessite JavaScript, mais les liens directs restent disponibles. Les ateliers interactifs peuvent aussi nécessiter JavaScript.</p><h3>Packs procédures (7)</h3><ul><li><a href="./univers/procedures/exemple-procedure.html">Procédure P01 · Rotation</a></li><li><a href="./univers/procedures/atelier-decisions.html">Trois décisions métier</a></li><li><a href="./univers/procedures/atelier-incidents.html">Traiter un incident et contrôler la reprise</a></li><li><a href="./univers/procedures/index.html">Le parcours de la clé</a></li><li><a href="./univers/procedures/reproduction-3d/index.html">Reproduire la clé et le coffre</a></li><li><a href="./guide.html?doc=cle">Guide de reproduction de la clé</a></li><li><a href="./atelier-produit.html?id=conciergerie">Atelier · Conciergeries &amp; locations courte durée</a></li></ul><h3>Banques d’outils IA (24)</h3><ul><li><a href="./univers/outils/outils/assistant-messages.html">Atelier Rédaction · 4 formats</a></li><li><a href="./univers/outils/outils/atelier-automatisation.html">Construire un workflow</a></li><li><a href="./univers/outils/outils/atelier-visuels.html">Créer une affiche téléchargeable</a></li><li><a href="./univers/outils/outils/atelier-sites-web.html">Construire une page web responsive</a></li><li><a href="./univers/outils/outils/atelier-video.html">Préparer un tournage et les sous-titres</a></li><li><a href="./univers/outils/outils/atelier-recherche.html">Comparer des sources contradictoires</a></li><li><a href="./univers/outils/catalogue.html">Catalogue de 18 outils</a></li><li><a href="./univers/outils/fiches.html">Méthodes et cas d’usage</a></li><li><a href="./univers/outils/parcours.html">Choisir selon son besoin</a></li><li><a href="./univers/outils/cartographie.html">Cartographie des outils IA</a></li><li><a href="./univers/outils/experience.html">L’IA utile, sans le bruit</a></li><li><a href="./univers/outils/demo/aether-experience/index.html">AETHER · Expérience immersive</a></li><li><a href="./univers/outils/demo/forme-3d/index.html">FORME · Le web prend forme</a></li><li><a href="./univers/outils/demo/nova-3d/index.html">NOVA · Studio web 3D</a></li><li><a href="./univers/outils/demo/web-press/index.html">THE WEB PRESS · Presse interactive</a></li><li><a href="./univers/outils/demo/studio-3d/index.html">STUDIO · Sculpture web 3D</a></li><li><a href="./guide.html?doc=forme">FORME · Guide des quatre étapes</a></li><li><a href="./guide.html?doc=nova">NOVA · Kit de création 3D</a></li><li><a href="./atelier-produit.html?id=redaction">Atelier · Rédaction &amp; communication</a></li><li><a href="./atelier-produit.html?id=visuels">Atelier · Création visuelle</a></li><li><a href="./atelier-produit.html?id=web">Atelier · Sites web &amp; prototypes</a></li><li><a href="./atelier-produit.html?id=video">Atelier · Vidéo &amp; audio</a></li><li><a href="./atelier-produit.html?id=automatisation">Atelier · Automatisation</a></li><li><a href="./atelier-produit.html?id=analyse">Atelier · Recherche &amp; analyse</a></li></ul><h3>Formations IA (14)</h3><ul><li><a href="./univers/formations/ressources/projet-pratique.html">Construire un dossier de projet IAgile</a></li><li><a href="./univers/formations/ressources/evaluation-transfert.html">Évaluer mes acquis IAgile</a></li><li><a href="./univers/formations/ressources/diagnostic-10-questions.html">10 questions pour démarrer</a></li><li><a href="./univers/formations/ressources/diagnostic-ia.html">Mesurer l’utilité de l’IA</a></li><li><a href="./univers/formations/ressources/demo-processus.html">Simulateur de processus</a></li><li><a href="./univers/formations/ressources/incident-lab.html">Incident Lab · Automatisation</a></li><li><a href="./univers/formations/ressources/agent-readiness.html">Prêt à créer un agent IA ?</a></li><li><a href="./univers/formations/ressources/brief-site-3d.html">Préparer un brief de site 3D</a></li><li><a href="./univers/formations/parcours.html">Comparer les quatre formations</a></li><li><a href="./univers/formations/faq.html">Questions sur les formations</a></li><li><a href="./atelier-produit.html?id=formation-3d">Atelier · Créer des sites web 3D animés</a></li><li><a href="./atelier-produit.html?id=formation-agents">Atelier · Créer des agents IA personnalisés</a></li><li><a href="./atelier-produit.html?id=formation-auto">Atelier · Automatiser une tâche avec l’IA</a></li><li><a href="./atelier-produit.html?id=formation-quotidien">Atelier · L’IA dans les processus du quotidien</a></li></ul></section></noscript><div class="resource-legal-note"><p>Les ressources de cette bibliothèque proviennent des trois projets d’origine. Les démonstrations 3D peuvent utiliser WebGL et des bibliothèques externes ; une connexion et un navigateur compatible peuvent être nécessaires. Aucun paiement n’est activé ici.</p></div>
 </main>
 <footer class="site-footer">
  <a class="global-logo" href="./index.html">studio<b>/</b>IA</a>

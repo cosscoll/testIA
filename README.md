@@ -164,3 +164,6 @@ Yahya : consentement avant requête, annulations isolées, catalogue actualisé 
 
 ## 03/12/2026 — Sélection et préparation commerciale
 Comparatif détaillé, reprise JSON locale et confirmations ; contrats compte, paiement et administration renforcés sans activation. Voir [recette](docs/RECETTE_SELECTION_COMMERCE_2026-12-03.md).
+
+## 04/12/2026 — Cohérence du catalogue
+Compteurs dynamiques, recherche de ressources multi-termes et repli sans JavaScript. Voir [recette](docs/RECETTE_COHERENCE_CATALOGUE_2026-12-04.md).

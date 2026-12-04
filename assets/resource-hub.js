@@ -4,7 +4,7 @@
  const resources=window.STUDIO_RESOURCES||[];
  const types={
   procedures:{name:'Packs procédures',title:'Des méthodes.<br><em>À explorer.</em>',description:'Des exemples métiers et le laboratoire de la clé 3D issus du projet Pack Procédures Pro.',label:'01 / RESSOURCES MÉTIER'},
-  outils:{name:'Banques d’outils IA',title:'Des outils.<br><em>Et des idées.</em>',description:'Un générateur gratuit, des méthodes de choix et des démonstrations web interactives.',label:'02 / EXPLORATION DES OUTILS'},
+  outils:{name:'Banques d’outils IA',title:'Des outils.<br><em>Et des idées.</em>',description:'Six ateliers spécialisés, des méthodes de choix et des démonstrations web interactives.',label:'02 / EXPLORATION DES OUTILS'},
   formations:{name:'Formations IA',title:'Apprendre.<br><em>En essayant.</em>',description:'Des exercices publics pour découvrir les quatre parcours IAgile, sans accès aux cours privés.',label:'03 / DÉCOUVERTES PÉDAGOGIQUES'}
  };
  const $=id=>document.getElementById(id);
@@ -14,7 +14,14 @@
   if(text!==undefined)node.textContent=text;
   return node;
  };
+ const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
+ function matches(r,q){const terms=normalize(q).split(' ').filter(Boolean),hay=normalize([r.name,r.description,r.kind,r.origin].join(' '));return terms.every(term=>hay.includes(term));}
  function render(){
+  const total=$('resource-total');if(total)total.textContent=String(resources.length);
+  document.querySelectorAll('[data-resource-count]').forEach(e=>{
+   const n=resources.filter(r=>r.type===e.dataset.resourceCount).length;
+   e.textContent=n+' '+(n===1?'RESSOURCE PUBLIQUE':'RESSOURCES PUBLIQUES');
+  });
   const query=new URLSearchParams(location.search);
   const type=query.get('type');
   const choice=$('resourceChoice'),collection=$('resourceCollection');
@@ -39,10 +46,8 @@
   const host=$('resourceGrid');
   const count=$('resourceCount');
   const empty=$('resourceEmpty');
-  const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
   function show(){
-   const needle=normalize(search.value).trim();
-   const found=resources.filter(r=>r.type===type&&normalize([r.name,r.description,r.kind,r.origin].join(' ')).includes(needle));
+   const found=resources.filter(r=>r.type===type&&matches(r,search.value));
    host.replaceChildren();
    found.forEach(r=>{
     const a=el('a','resource-item');
