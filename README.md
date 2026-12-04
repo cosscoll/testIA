@@ -167,3 +167,6 @@ Comparatif détaillé, reprise JSON locale et confirmations ; contrats compte, p
 
 ## 04/12/2026 — Cohérence du catalogue
 Compteurs dynamiques, recherche de ressources multi-termes et repli sans JavaScript. Voir [recette](docs/RECETTE_COHERENCE_CATALOGUE_2026-12-04.md).
+
+## 04/12/2026 — Navigation locale et recette Chromium ciblée
+Bibliothèque : changements de catégorie sans rechargement, effacement et focus. 88 contrôles Chromium sur fixture et 17 assertions Node natifs sur le moteur (DOM simulé), sans accès au site public. Voir [recette](docs/RECETTE_CHROMIUM_LOCALE_2026-12-04.md).

@@ -8,6 +8,7 @@ const tests=[
  'tests/security-static.cjs',
  'tests/smoke-static.cjs',
  'tests/resource-integrity.cjs',
+ 'tests/resource-navigation.cjs',
  'tests/link-audit.cjs',
  'scripts/audit-local-links.cjs',
  'tests/offer-finder.cjs',
