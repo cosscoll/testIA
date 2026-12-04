@@ -72,6 +72,7 @@ for(const mode of modes){
   assert.ok(content.includes(product.status),'Disponibilité non affichée pour '+id);
   const actions=result.children.find(x=>x.children?.some(link=>link.href?.includes('produit.html?id='+id)));
   assert.ok(actions,'Lien vers la fiche 3D absent : '+id);
+  if(catalog.TESTIA_DEEP[id]?.practice)assert.ok(actions.children.some(a=>a.href===catalog.TESTIA_DEEP[id].practice),'Pratique approfondie absente : '+id);
   assert.doesNotMatch(content,/Acheter maintenant|Inscription ouverte/,'Fausse disponibilité commerciale');
  }
 }

@@ -107,6 +107,7 @@
   actions.append(link('Créer ma fiche d’essai gratuite ↗','./atelier-produit.html?id='+encodeURIComponent(product.id),'offer-finder__secondary'));
   if(deep.demo)actions.append(link((deep.demoLabel||'Voir une autre démonstration gratuite')+' ↗',deep.demo,'offer-finder__secondary'));
   else if(deep.page)actions.append(link('Consulter le contenu présenté ↗',deep.page,'offer-finder__secondary'));
+  if(deep.practice)actions.append(link((deep.practiceLabel||'Approfondir la pratique')+' ↗',deep.practice,'offer-finder__secondary'));
   result.append(actions);
   const complementary=byId[otherChoices[product.id]];
   if(complementary){

@@ -58,6 +58,7 @@ for(const p of base.TESTIA_PRODUCTS){
  assert.ok(initialActions,'Actions du premier écran absentes : '+p.id);
  const directLink=initialActions.children.find(x=>x.textContent?.includes('sans l’animation 3D'));
  assert.ok(directLink,'Un accès sans 3D doit être disponible : '+p.id);
+ const practice=base.TESTIA_DEEP[p.id]?.practice;if(practice)assert.ok(initialActions.children.some(a=>a.href===practice),'Projet ou incident accessible avant animation : '+p.id);
  assert.equal(directLink.href,base.TESTIA_DEEP[p.id]?.demo||'./atelier-produit.html?id='+encodeURIComponent(p.id),
   'La destination du lien sans animation doit être accessible : '+p.id);
  assert.equal(ids.vaultOfferTitle.textContent,p.title,'Le bon produit doit sortir du coffre');
