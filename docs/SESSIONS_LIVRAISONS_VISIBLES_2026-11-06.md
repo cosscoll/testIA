@@ -136,3 +136,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Vérifier dans Chrome les 11 fiches compactes et leurs destinations. Générer les 11 fiches d’essai au clavier et contrôler la disponibilité du bouton TXT.
 - [x] Télécharger TXT et JSON et reconstruire la fiche Conciergerie après réimportation.
 - [ ] Examiner le déplacement du focus après chargement d’un exemple. Tester la reprise des neuf autres brouillons et les téléphones physiques.
+
+## 17 décembre 2026 — LIV-01, saisie et génération
+
+- [x] Conserver la position de lecture après un clic sur l’exemple et préserver le raccourci vers le premier champ au clavier.
+- [x] Afficher la progression des cinq réponses, accéder au premier champ vide et signaler les fiches partielles sans bloquer leur export.
+- [x] Chrome en production, onze parcours successifs à la souris. Chaque compteur passe de 0 à 5, le document est généré et le bouton TXT devient actif. Avertissement de fiche partielle et focus vérifiés sur Conciergerie.
+- [ ] Reprendre les neuf essais JSON restants dans un navigateur. Le test Visuels a dépassé le délai de la session distante. Les tests Node des onze reprises passent en simulation.

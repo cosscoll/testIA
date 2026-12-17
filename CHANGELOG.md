@@ -20,3 +20,7 @@ Tests Node sur DOM simulé réussis pour les 11 offres. Test Playwright fourni, 
 ## 17 décembre 2026 — Fiches sans 3D
 
 [5489e72](https://github.com/cosscoll/testIA/commit/5489e722a799d182ae6574938c0da38ef3a8372a) publié sur Vercel. Le paramètre vue=simple évite le chargement de Three.js. Après huit secondes sans moteur, les liens restent disponibles dans une fiche en lecture continue. Les quatre fichiers web correspondent aux sources. Les 44 scénarios simulés passent. Chrome a validé les onze liens et la génération au clavier sur les onze ateliers. Le clic immédiat après chargement de l’exemple reste à examiner.
+
+## 17 décembre 2026 — Saisie des ateliers
+
+[a2a459b](https://github.com/cosscoll/testIA/commit/a2a459bff1bdfdfff19bebb46dc4f25eed39cf9c) publié sur Vercel. Correction du défilement au clic, progression, premier champ vide et message de fiche partielle. Trois fichiers publics comparés aux sources. Génération et activation de l’export réussies dans Chrome sur les onze offres. Réimportation Visuels non confirmée après expiration du délai de contrôle distant.
