@@ -128,7 +128,9 @@
   download.disabled=false;
   status.textContent='Fiche préparée localement. Vous pouvez la relire, la copier ou l’exporter.';
  });
- form.addEventListener('reset',()=>{
+ form.addEventListener('reset',event=>{
+  if(!allowReplace('La réinitialisation')){event.preventDefault();return;}
+  feedback.textContent='';
   boxes.forEach(box=>{box.checked=false;});count();
   output.value='';copy.disabled=true;download.disabled=true;
   status.textContent='Le formulaire a été réinitialisé, sans sauvegarde.';
@@ -140,9 +142,60 @@
  };
  fields.addEventListener('input',invalidate);
  checked.addEventListener('change',invalidate);
+ const inputs=[...fields.querySelectorAll('textarea')];
+ const hasWork=()=>inputs.some(el=>el.value!=='')||boxes.some(el=>el.checked);
+ const allowReplace=action=>!hasWork()||window.confirm(action+' remplacera vos réponses et vos contrôles. Continuer ?');
+ const picker=$('depthFile'),restore=$('depthRestore'),feedback=$('depthDraftStatus');
+ const schema=JSON.stringify([info.sample.fields.map(field=>field.label),info.criteria]);
+ const format='studio-ia/atelier/1';
+ $('depthSave').addEventListener('click',()=>{
+  if(!hasWork()){
+   feedback.textContent='Remplissez un champ ou cochez un contrôle avant de sauvegarder.';
+   return;
+  }
+  const data={format,product:product.id,schema,answers:inputs.map(el=>el.value),checks:boxes.map(el=>el.checked)};
+  const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const link=make('a');
+  link.href=URL.createObjectURL(file);
+  link.download='brouillon-'+product.id+'.json';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  feedback.textContent='Téléchargement lancé. Conservez ce fichier privé pour reprendre votre travail.';
+ });
+ restore.addEventListener('click',()=>picker.click());
+ picker.addEventListener('change',async()=>{
+  const file=picker.files[0];
+  picker.value='';
+  if(!file||restore.disabled)return;
+  restore.disabled=true;
+  try{
+   if(file.size>65536){feedback.textContent='Fichier trop volumineux (64 Kio maximum).';return;}
+   const data=JSON.parse(await file.text());
+   if(data?.format!==format)throw new Error();
+   if(data.product!==product.id){
+    feedback.textContent='Ce fichier appartient à un autre atelier. Ouvrez l’atelier d’origine.';
+    return;
+   }
+   if(data.schema!==schema||!Array.isArray(data.answers)||data.answers.length!==inputs.length||
+     !data.answers.every((v,i)=>typeof v==='string'&&v.length<=inputs[i].maxLength)||
+     !Array.isArray(data.checks)||data.checks.length!==boxes.length||
+     !data.checks.every(v=>typeof v==='boolean'))throw new Error();
+   if(!allowReplace('La reprise du brouillon')){
+    feedback.textContent='Reprise annulée. Vos saisies sont conservées.';return;
+   }
+   inputs.forEach((el,i)=>{el.value=data.answers[i];});
+   boxes.forEach((el,i)=>{el.checked=data.checks[i];});
+   count();invalidate();status.textContent='';
+   feedback.textContent='Brouillon chargé. Vérifiez vos réponses et reconstruisez votre fiche.';
+  }catch{
+   feedback.textContent='Fichier illisible ou incompatible. Choisissez un brouillon JSON de cet atelier.';
+  }finally{restore.disabled=false;}
+ });
  const example=$('depthExample');
  if(example){
   example.addEventListener('click',()=>{
+   if(!allowReplace('Le chargement de l’exemple'))return;
+   feedback.textContent='';
    info.sample.exampleAnswers.forEach((answer,index)=>{$('depthField'+index).value=answer;});
    boxes.forEach(box=>{box.checked=false;});
    count();invalidate();

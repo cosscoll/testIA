@@ -1,0 +1,43 @@
+/* node tests/atelier-reprise.cjs — DOM simulé, vrais scripts et Blob */
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(require('node:path').join(__dirname,'..',p),'utf8');
+const window={};
+for(const name of ['data','product-depth-data'])vm.runInNewContext(read('assets/'+name+'.js'),{window});
+const html=read('atelier-produit.html'),src=read('assets/product-depth.js');
+async function run({id}){
+ const els={},get=k=>els['depth'+k];
+ let confirmed=false,blob;
+ class El {
+  constructor(tag){this.tag=tag;this.children=[];this.value='';this.events={};this.checked=false;}
+  set id(v){els[v]=this;}
+  append(...nodes){this.children.push(...nodes);}
+  all(){return [this,...this.children.flatMap(n=>n.all())];}
+  querySelectorAll(s){return this.all().filter(n=>n.tag===(s==='textarea'?'textarea':'input'));}
+  addEventListener(k,f){this.events[k]=f;}
+  click(){this.events.click?.();}
+  focus(){} setAttribute(){} remove(){}
+ }
+ for(const [,key] of html.matchAll(/id="(depth\w+)"/g))els[key]=new El();
+ const document={getElementById:k=>els[k],createElement:k=>new El(k),body:new El()};
+ vm.runInNewContext(src,{window:{...window,confirm:()=>confirmed},document,location:{search:'?id='+id},URLSearchParams,Blob,URL:{createObjectURL:b=>{blob=b;return 'blob:test'}},setTimeout(){}});
+ const box=get('Checks').querySelectorAll('input')[0];
+ const load=async raw=>{get('File').files=[new Blob([raw])];await get('File').events.change();};
+ get('Example').click();assert.ok(get('Field0').value);
+ get('Field0').value='Été '+id;box.checked=true;
+ get('Save').click();const raw=await blob.text(),data=JSON.parse(raw);
+ assert.equal(data.product,id);
+ get('Example').click();assert.equal(get('Field0').value,'Été '+id);
+ let cancelled=false;
+ get('Form').events.reset({preventDefault(){cancelled=true}});assert.ok(cancelled&&box.checked);
+ confirmed=true;get('Form').events.reset({});get('Field0').value='';assert.ok(!box.checked);
+ await load(raw);assert.ok(box.checked);assert.equal(get('Field0').value,'Été '+id);
+ get('Form').events.submit({preventDefault(){}});get('Download').click();
+ assert.ok((await blob.text()).includes('Été '+id));
+ for(const bad of ['{','a'.repeat(65537),...[{product:'invalid'},{checks:data.checks.map(()=>1)},{answers:data.answers.map(()=>'a'.repeat(451))},{schema:''}].map(obj=>JSON.stringify({...data,...obj}))]){
+  await load(bad);assert.equal(get('Download').disabled,false);assert.equal(get('Field0').value,'Été '+id);
+ }
+ confirmed=false;await load(raw);assert.equal(get('Download').disabled,false);
+ confirmed=true;await load(raw);assert.equal(get('Download').disabled,true);
+}
+assert.equal(window.TESTIA_PRODUCTS.length,11);
+Promise.all(window.TESTIA_PRODUCTS.map(run)).then(()=>console.log('11 ateliers OK'));

@@ -15,7 +15,7 @@
 <script defer src="./assets/data.js"></script>
 <script defer src="./assets/site.js"></script>
 <script defer src="./assets/product-depth-data.js"></script>
-<script defer src="./assets/product-depth.js"></script>
+<script defer src="./assets/product-depth.js?v=20261217"></script>
 <script defer src="./assets/unified-advisor.js"></script>
 </head>
 <body class="obscure-pop depth-page">
@@ -77,6 +77,13 @@
      <h3 id="depthExerciseTitle">Un modèle concret.</h3>
      <p id="depthExerciseContext">Décrivez votre projet sans y insérer d'informations sensibles.</p>
      <form id="depthForm">
+      <p>Pour continuer plus tard, gardez un brouillon sur votre appareil. Il contient vos réponses et vos contrôles. Aucune sauvegarde automatique.</p>
+      <div class="depth-form-actions">
+       <button type="button" class="depth-secondary" id="depthSave">Sauvegarder en JSON</button>
+       <button type="button" class="depth-secondary" id="depthRestore">Reprendre un brouillon</button>
+       <input hidden type="file" id="depthFile" accept=".json,application/json" aria-label="Brouillon JSON">
+      </div>
+      <p class="depth-live" id="depthDraftStatus" role="status"></p>
       <div id="depthFields"></div>
       <div class="depth-form-actions">
        <button type="button" class="depth-secondary" id="depthExample">Charger un exemple fictif</button>
@@ -103,7 +110,7 @@
  <section class="depth-frame depth-section" aria-labelledby="depthQualityHeading">
   <div class="depth-section-label">04 / CE QUI FAIT LA DIFFÉRENCE</div>
   <h2 id="depthQualityHeading">La qualité se vérifie.</h2>
-  <p class="depth-caption">Cochez les contrôles que vous avez effectivement réalisés. Ils ne sont pas enregistrés après fermeture de l'onglet.</p>
+  <p class="depth-caption">Cochez les contrôles que vous avez effectivement réalisés. Sauvegardez à nouveau votre brouillon après toute modification.</p>
   <div class="depth-checks" id="depthChecks"></div>
   <p class="depth-check-count" id="depthCheckCount" role="status" aria-live="polite">0 contrôle validé</p>
  </section>
