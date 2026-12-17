@@ -131,10 +131,14 @@
   output.value=createDraft();
   copy.disabled=false;
   download.disabled=false;
-  status.textContent='Fiche préparée localement. Vous pouvez la relire, la copier ou l’exporter.';
+  const blanks=missing().length;
+  status.textContent='Fiche préparée localement. '+(blanks
+   ? (blanks===1?'Un champ reste à compléter.':blanks+' champs restent à compléter.')+' Vous pouvez exporter cette version partielle.'
+   :'Vous pouvez la relire, la copier ou l’exporter.');
  });
  form.addEventListener('reset',event=>{
   if(!allowReplace('La réinitialisation')){event.preventDefault();return;}
+  inputs.forEach(el=>{el.value='';});updateProgress();
   feedback.textContent='';
   boxes.forEach(box=>{box.checked=false;});count();
   output.value='';copy.disabled=true;download.disabled=true;
@@ -145,9 +149,18 @@
   output.value='';copy.disabled=true;download.disabled=true;
   status.textContent='Le brief a changé. Reconstruisez la fiche pour inclure vos modifications.';
  };
- fields.addEventListener('input',invalidate);
+ fields.addEventListener('input',()=>{updateProgress();invalidate();});
  checked.addEventListener('change',invalidate);
  const inputs=[...fields.querySelectorAll('textarea')];
+ const progress=$('depthProgress'),next=$('depthNext');
+ const missing=()=>inputs.filter(el=>!el.value.trim());
+ function updateProgress(){
+  const n=missing().length;
+  if(progress)progress.textContent=(inputs.length-n)+' / '+inputs.length+' champs remplis';
+  if(next)next.disabled=n===0;
+ }
+ next?.addEventListener('click',()=>missing()[0]?.focus());
+ updateProgress();
  const hasWork=()=>inputs.some(el=>el.value!=='')||boxes.some(el=>el.checked);
  const allowReplace=action=>!hasWork()||window.confirm(action+' remplacera vos réponses et vos contrôles. Continuer ?');
  const picker=$('depthFile'),restore=$('depthRestore'),feedback=$('depthDraftStatus');
@@ -190,7 +203,7 @@
    }
    inputs.forEach((el,i)=>{el.value=data.answers[i];});
    boxes.forEach((el,i)=>{el.checked=data.checks[i];});
-   count();invalidate();status.textContent='';
+   count();updateProgress();invalidate();status.textContent='';
    feedback.textContent='Brouillon chargé. Vérifiez vos réponses et reconstruisez votre fiche.';
   }catch{
    feedback.textContent='Fichier illisible ou incompatible. Choisissez un brouillon JSON de cet atelier.';
@@ -198,14 +211,14 @@
  });
  const example=$('depthExample');
  if(example){
-  example.addEventListener('click',()=>{
+  example.addEventListener('click',event=>{
    if(!allowReplace('Le chargement de l’exemple'))return;
    feedback.textContent='';
    info.sample.exampleAnswers.forEach((answer,index)=>{$('depthField'+index).value=answer;});
    boxes.forEach(box=>{box.checked=false;});
-   count();invalidate();
+   count();updateProgress();invalidate();
    status.textContent='Exemple fictif chargé. Adaptez les champs puis construisez votre fiche.';
-   $('depthField0')?.focus();
+   if(event?.detail===0)$('depthField0')?.focus();
   });
  }
  copy.addEventListener('click',async()=>{

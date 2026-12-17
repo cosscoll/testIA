@@ -82,3 +82,8 @@
  .depth-form-panel,.depth-output-panel{border-radius:15px}
 }
 @media(prefers-reduced-motion:reduce){.depth-primary,.depth-secondary{transition:none!important;transform:none!important}}
+
+.depth-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px;background:#fff6ee;border-radius:12px;font:700 13px/1.5 Poppins,Arial,sans-serif;color:#323543}
+.depth-progress .depth-secondary{min-height:44px;padding:9px 14px}
+.depth-progress .depth-secondary:disabled{opacity:.7;transform:none}
+#depthForm .depth-form-actions button:hover{transform:none}
