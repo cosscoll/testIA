@@ -19,9 +19,13 @@ function fallbackOn(reason){
  canvas.style.opacity='0';
  if(reason)console.info('La vue statique reste disponible :',reason);
 }
+if(document.body.classList.contains('cinema-page')&&new URLSearchParams(location.search).get('vue')==='simple'){
+ fallbackOn('fiche simplifiée');return;
+}
 if(motion.matches){fallbackOn('animations réduites');return;}
 try{T=await import('https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js');}
 catch(e){fallbackOn('bibliothèque 3D indisponible');return;}
+if(document.body.classList.contains('cinema-simple'))return;
 try{
  const scene=new T.Scene();
  const camera=new T.PerspectiveCamera(35,viewWidth()/viewHeight(),.1,100);
@@ -317,7 +321,7 @@ try{
   rimlight.intensity=lerp(rimlight.intensity,chapter===2?4.4:3.1,ease);
   renderer.render(scene,camera);raf=requestAnimationFrame(draw);
  }
- function start(){if(running||motion.matches||document.hidden)return;running=true;last=0;raf=requestAnimationFrame(draw);}
+ function start(){if(running||motion.matches||document.hidden||document.body.classList.contains('cinema-simple'))return;running=true;last=0;raf=requestAnimationFrame(draw);}
  function stop(){running=false;cancelAnimationFrame(raf);}
  function setProgress(t){targetProgress=Math.max(0,Math.min(keyframes.length-1,Number(t)||0));}
  function setVaultProgress(t){targetVault=compact?0:Math.max(0,Math.min(1,Number(t)||0));}

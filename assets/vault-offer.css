@@ -110,3 +110,23 @@
 .cinema-offer__workshop{display:flex;align-items:center;justify-content:center;margin-top:12px;padding:11px 13px;min-height:43px;background:#fff7ef;border:1px solid #eebf9e;border-radius:10px;color:#913b1c!important;text-decoration:none;text-align:center;font:800 11px/1.45 Poppins,Arial,sans-serif}
 .cinema-offer__workshop:hover{background:#ffe8d5;color:#70290f!important}
 .cinema-offer__workshop:focus-visible{outline:3px solid #b0441a!important;outline-offset:3px}
+
+/* Fiche en flux normal, utilisable au clavier et sans WebGL. */
+.cinema-page:not(.cinema-simple) .cinema-simple-only,
+.cinema-simple :is(#world,#keyLayer,.cinema-scroll-note,.cinema-tour,.cinema-plain,
+.cinema-vault__copy,.cinema-vault__fallback,.cinema-vault__status,.cinema-vault__head,
+.cinema-offer__ribbon){display:none!important}
+.cinema-simple #contenu{pointer-events:auto}
+.cinema-simple .cinema-crumb{position:static;flex-wrap:wrap;padding:30px 6vw 0}
+.cinema-simple #cinemaProduct,.cinema-simple #cinemaVault{max-width:970px;margin:auto}
+.cinema-simple #cinemaProduct .cinema-panel{min-height:0;padding:clamp(28px,5vw,56px) 6vw;border-bottom:1px solid #d5ab8e55}
+.cinema-simple #cinemaProduct .cinema-copy{width:100%;overflow-wrap:anywhere}
+.cinema-simple #cinemaProduct .cinema-copy::before,.cinema-simple .cinema-panel::before{display:none}
+.cinema-simple #cinemaProduct h1{font-size:clamp(34px,6vw,68px);line-height:1.08;letter-spacing:-.05em}
+.cinema-simple #cinemaProduct h2{font-size:clamp(26px,4vw,40px);line-height:1.12;letter-spacing:-.04em}
+.cinema-simple .cinema-actions{gap:12px}
+.cinema-simple #cinemaVault,.cinema-simple #cinemaVault .cinema-vault__sticky{position:static;min-height:0;height:auto;display:block;padding:0;overflow:visible}
+.cinema-simple #cinemaVault .cinema-vault__sticky{padding:32px 5vw 90px}
+.cinema-simple #vaultOffer{position:static;visibility:visible;width:100%;max-height:none;scroll-margin-top:100px;will-change:auto}
+.cinema-simple #vaultOffer .cinema-offer__body{overflow:visible}
+.cinema-simple #vaultOffer:focus-visible{outline:3px solid #e76d3e;outline-offset:4px}

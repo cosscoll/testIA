@@ -215,7 +215,11 @@
    section(0,'left',p.number+' / '+details.label,[p.title],p.short,copy=>{
     const actions=node('div','cinema-actions');
     addLink(actions,deep.page||collectionUrl,deep.page?(deep.pageLabel||details.action)+' ↗':'Voir la collection ↗','cinema-action');
-    addLink(actions,'#cinemaScene1','Explorer la clé en 3D ↓','cinema-action cinema-action--ghost');
+    const productUrl='./produit.html?id='+encodeURIComponent(p.id);
+    addLink(actions,'#cinemaScene1','Explorer la clé en 3D ↓','cinema-action cinema-action--ghost cinema-tour');
+    addLink(actions,productUrl+'&vue=simple','Lire la fiche sans 3D','cinema-action cinema-action--ghost cinema-plain');
+    addLink(actions,'#vaultOffer','Voir directement l’offre ↓','cinema-action cinema-action--ghost cinema-simple-only');
+    addLink(actions,productUrl,'Revenir à la version 3D','cinema-action cinema-action--ghost cinema-simple-only');
     const directWorkshop=(typeof deep.demo==='string'&&/^\.\/univers\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html$/i.test(deep.demo))
      ?deep.demo:'./atelier-produit.html?id='+encodeURIComponent(p.id);
     addLink(actions,directWorkshop,'Accéder à l’atelier sans l’animation 3D ↗','cinema-action cinema-action--ghost');
@@ -254,12 +258,40 @@
   secondary.textContent=deep.demo?(deep.demoLabel||'Essayer gratuitement')+' ↗':'Revenir à la collection ↗';
   prepareOffer(p,deep,collectionUrl);
  }
+ let simple=false;
+ function simplify(){
+  const card=$('vaultOffer'),vault=$('cinemaVault');
+  if(simple||!card||!vault||vault.hidden)return;
+  simple=true;
+  const moveFocus=vault.querySelector?.('.cinema-vault__copy')?.contains(document.activeElement);
+  document.body.classList.add('cinema-simple');
+  const retry=document.querySelector('.cinema-simple-only[href^="./produit.html"]');
+  if(retry){
+   retry.textContent='Réessayer la 3D';
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)retry.remove();
+  }
+  vault.setAttribute('aria-label','Détails de l’offre');
+  card.setAttribute('aria-label','Votre offre');
+  card.setAttribute('tabindex','-1');
+  card.inert=false;
+  card.setAttribute('aria-hidden','false');
+  card.dataset.visible='true';
+  vault.dataset.offerRevealed='true';
+  card.style.opacity='1';
+  card.style.transform='none';
+  card.style.pointerEvents='auto';
+  if(moveFocus)card.focus({preventScroll:true});
+ }
  let scrollScheduled=false;
  const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
  const panePose=[0,2,3,4,5.15,6];
  const timestamp=el=>el.getBoundingClientRect().top+window.scrollY;
  function update(){
   scrollScheduled=false;
+  if(simple)return;
+  if($('world')?.dataset.engine==='fallback'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   simplify();return;
+  }
   const panes=[...document.querySelectorAll('.cinema-panel[data-pose]')];
   if(panes.length<5)return;
   const vault=$('cinemaVault');
@@ -299,11 +331,18 @@
  }
  function schedule(){if(scrollScheduled)return;scrollScheduled=true;requestAnimationFrame(update);}
  document.addEventListener('DOMContentLoaded',()=>{
-  menu();render();schedule();
+  menu();render();
+  if(new URLSearchParams(location.search).get('vue')==='simple'){simplify();return;}
+  schedule();
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('rotation:ready',schedule);
   const world=$('world');
+  if(world?.dataset.engine==='loading'){
+   window.setTimeout(()=>{
+    if(world.dataset.engine==='loading'&&!window.rotationScene)simplify();
+   },8000);
+  }
   if(world&&typeof MutationObserver==='function'){
    new MutationObserver(schedule).observe(world,{attributes:true,attributeFilter:['data-engine','data-ready']});
   }

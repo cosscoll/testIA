@@ -17,26 +17,30 @@ class Element{
  getBoundingClientRect(){return{top:0}}
  querySelectorAll(){return[]}
 }
-function scenario(product,change){
+function scenario(product,change,mode=''){
  const ids={};
  for(const id of ['cinemaProduct','cinemaVault','world','vaultState','vaultDescription','vaultTitle','vaultPrimary','vaultSecondary','vaultOffer','vaultOfferFamily','vaultOfferTitle','vaultOfferLead','vaultOfferFormat','vaultOfferStatus','vaultOfferFeatures','vaultOfferPrimary','vaultOfferSecondary','vaultOfferNotice','vaultOfferDemo','vaultOfferWorkshop'])
   ids[id]=new Element('div');
+ const classes=new Set();classes.contains=classes.has.bind(classes);
+ let timeout;
+ if(mode==='timeout')ids.world.dataset.engine='loading';
+ if(mode==='fallback')ids.world.dataset.engine='fallback';
  const state={open:1},events={},queue=[];
  const p=Object.assign({},product,change||{});
  const win={...base,TESTIA_PRODUCTS:base.TESTIA_PRODUCTS.map(x=>x.id===p.id?p:x),
   scrollY:0,innerWidth:1280,innerHeight:800,
   addEventListener(k,callback){events[k]=callback},
-  matchMedia(){return{matches:false}},
+  setTimeout(fn){timeout=fn},matchMedia(){return{matches:mode==='reduce'}},
   rotationScene:{getVaultState(){return state.open===null?undefined:{open:state.open}},setProgress(){},setVaultProgress(){},setChapter(){}}
  };
  ids.cinemaVault.getBoundingClientRect=()=>({top:5000-win.scrollY});
  let ready;
  const doc={getElementById:k=>ids[k],createElement:tag=>new Element(tag),
   querySelector(){return null},querySelectorAll:q=>q==='.cinema-panel[data-pose]'?ids.cinemaProduct.children:[],
-  body:{classList:{contains(){return false}}},
+  body:{classList:classes},
   addEventListener(k,callback){if(k==='DOMContentLoaded')ready=callback}
  };
- const context={document:doc,window:win,location:{search:'?id='+p.id,hash:''},URL,URLSearchParams,
+ const context={document:doc,window:win,location:{search:'?id='+p.id+(mode==='simple'?'&vue=simple':''),hash:''},URL,URLSearchParams,
   requestAnimationFrame(callback){queue.push(callback)}};
  vm.runInNewContext(source,context,{timeout:1500});ready();
  ids.cinemaProduct.children.forEach((element,i)=>element.getBoundingClientRect=()=>({top:i*1000-win.scrollY}));
@@ -48,7 +52,9 @@ function scenario(product,change){
   if(frame)frame();
   return {visible:ids.vaultOffer.dataset.visible,hidden:ids.vaultOffer.attributes['aria-hidden'],inert:ids.vaultOffer.inert,opacity:Number(ids.vaultOffer.style.opacity),state:ids.vaultState.textContent};
  }
- return{p,ids,scroll};
+ if(mode==='timeout'){delete win.rotationScene;timeout();}
+ if(mode&&queue.length)queue.shift()();
+ return{p,ids,scroll,classes};
 }
 for(const p of base.TESTIA_PRODUCTS){
  const {ids,scroll}=scenario(p);
@@ -86,3 +92,16 @@ assert.equal(valid.ids.vaultOfferPrimary.target,'_blank');
 const invalid=scenario(base.TESTIA_PRODUCTS[0],{sellable:true,price:'49 €',checkoutUrl:'https://evil.example/checkout'});
 assert.equal(invalid.ids.vaultOffer.dataset.checkout,'unavailable');
 console.log('OK : 11 offres, révélation synchronisée, fermeture et liens de paiement filtrés. Aucune transaction exécutée.');
+
+for(const product of base.TESTIA_PRODUCTS){
+ for(const mode of ['simple','fallback','reduce','timeout']){
+  const {ids,classes}=scenario(product,null,mode);
+  assert.ok(classes.has('cinema-simple'),product.id+' '+mode);
+  assert.equal(ids.vaultOffer.inert,false);
+  assert.equal(ids.vaultOffer.attributes['aria-hidden'],'false');
+  assert.equal(ids.vaultOffer.style.pointerEvents,'auto');
+  assert.equal(ids.vaultOfferWorkshop.href,'./atelier-produit.html?id='+product.id);
+  assert.equal(ids.vaultOffer.dataset.checkout,'unavailable');
+ }
+}
+console.log('44 parcours simples validés sur DOM simulé');
