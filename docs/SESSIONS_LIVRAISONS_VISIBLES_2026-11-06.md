@@ -114,3 +114,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - Les liens vers l’atelier sont préparés sur les pages produit 3D, la vitrine Recherche & analyse et la bibliothèque (42 ressources).
 - Recette ciblée : `tests/research-studio.cjs` ; inclus dans le lanceur manuel `scripts/verify-release.cjs`.
 - **Publication Vercel non confirmée tant que `main` n’est pas le SHA Vercel production READY.** Le quota gratuit a bloqué LIV-04C ; aucune facturation ne doit être lancée pour forcer un déploiement.
+
+## 17 décembre 2026 — LIV-01, continuité des 11 ateliers
+- [x] Conserver les réponses et contrôles dans un fichier JSON local, les reprendre dans le même atelier et invalider la fiche précédente.
+- [x] Demander confirmation avant de remplacer les saisies par un exemple, une réinitialisation ou un autre brouillon.
+- [x] Contrôler les 11 offres avec Node en DOM simulé et comparer les fichiers HTML et JS déployés aux sources.
+- [ ] Valider le téléchargement, la reprise et la mise en page sur navigateurs et appareils physiques. Voir tests/atelier-reprise.py.
+- [ ] LIV-08 et LIV-10 — faciliter le retour au catalogue et l’évaluation de chaque offre depuis son atelier.
