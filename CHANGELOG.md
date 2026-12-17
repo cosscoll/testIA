@@ -7,3 +7,12 @@
 Les 11 ateliers acceptent un brouillon local JSON de 64 Kio maximum. Les réponses et contrôles restent sur l’appareil. Un fichier incompatible ne modifie aucune saisie. L’export texte reste disponible. La reprise demande de reconstruire la fiche pour éviter un export périmé.
 
 Tests Node sur DOM simulé réussis pour les 11 offres. Test Playwright fourni, non exécuté faute de binaire local.
+
+## 17 décembre 2026 — Catalogue et bêta
+
+[6310efa](https://github.com/cosscoll/testIA/commit/6310efaed459b5e3fb4d6dfdfd4298d99cb91767) déployé en production. Les huit fichiers web modifiés ont été comparés aux réponses du domaine public.
+
+- Chaque atelier propose son propre lien d’évaluation dans un autre onglet pour préserver le travail en cours. Seul l’identifiant public de l’offre figure dans le lien. Le fichier texte du retour porte l’identifiant actif.
+- Le catalogue conserve la recherche dans l’historique de l’onglet sans l’ajouter à l’URL. Un bouton rétablit les onze offres en cas de recherche infructueuse.
+- Sept suites Node ciblées réussies, dont les tests des 11 ateliers et des liens directs. Ajout de deux suites au lanceur de vérification. La suite intégrale reste à exécuter.
+- Chrome distant sur le domaine public, essais réussis du cycle de reprise Rédaction, des filtres, de l’historique et du lien Agents personnalisés. Le script Playwright local reste à exécuter.

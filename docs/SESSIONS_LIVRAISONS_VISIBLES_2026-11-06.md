@@ -120,4 +120,12 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Demander confirmation avant de remplacer les saisies par un exemple, une réinitialisation ou un autre brouillon.
 - [x] Contrôler les 11 offres avec Node en DOM simulé et comparer les fichiers HTML et JS déployés aux sources.
 - [ ] Valider le téléchargement, la reprise et la mise en page sur navigateurs et appareils physiques. Voir tests/atelier-reprise.py.
-- [ ] LIV-08 et LIV-10 — faciliter le retour au catalogue et l’évaluation de chaque offre depuis son atelier.
+- [x] LIV-08 et LIV-10 — faciliter le retour au catalogue et l’évaluation de chaque offre depuis son atelier.
+
+## 17 décembre 2026 — LIV-08 et LIV-10, parcours de sélection et d’essai
+
+- [x] Vérifier les 11 destinations des missions pratiques. Les 11 pages publiques répondent en HTTP 200 avec un contenu identique aux fichiers GitHub. Le premier contrôle de P01 a renvoyé 404 pendant la publication, suivi de deux réponses 200.
+- [x] Ouvrir le bon parcours depuis chaque atelier et nommer le rapport selon l’offre active. Conserver les réponses si le changement est annulé.
+- [x] Restaurer les filtres et la recherche avec les boutons du navigateur. Réinitialiser une recherche vide de résultats et remettre le focus sur le champ.
+- [x] Chrome sur le domaine public, version 6310efa. Rédaction avec exemple fictif, génération, téléchargements TXT et JSON, rechargement et reprise JSON réussis. Parcours Agents personnalisés et ses deux liens vérifiés. Recherche « é-mail relance », passage de 1 à 0 résultat puis 11 après réinitialisation. Deux retours successifs rétablissent 0 puis 1 résultat.
+- [ ] Étendre ces essais aux dix autres ateliers en navigateur, sur téléphone physique et sur les parcours 3D. Contrôler les retours des testeurs avant ouverture commerciale.
