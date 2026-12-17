@@ -132,8 +132,7 @@ function matchesSearch(product, family, query) {
     const count = document.getElementById('catalogCount');
     const empty = document.getElementById('emptyState');
     const buttons = [...document.querySelectorAll('[data-filter]')];
-    const initial = new URLSearchParams(location.search).get('type');
-    let filter = Object.prototype.hasOwnProperty.call(families, initial) ? initial : 'all';
+    let filter='all';
     count.setAttribute('aria-live','polite');
     count.setAttribute('aria-atomic','true');
     function render() {
@@ -146,21 +145,37 @@ function matchesSearch(product, family, query) {
       count.textContent = filtered.length + (filtered.length === 1 ? ' offre' : ' offres');
       buttons.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.filter === filter)));
     }
-    buttons.forEach(button => button.addEventListener('click', () => {
-      filter = button.dataset.filter || 'all';
-      const url = new URL(location.href);
-      if (filter === 'all') url.searchParams.delete('type');
+    const reset=document.getElementById('catalogReset');
+    function restore(){
+      const type=new URLSearchParams(location.search).get('type');
+      filter=Object.prototype.hasOwnProperty.call(families,type)?type:'all';
+      const saved=history.state?.catalogSearch;
+      search.value=typeof saved==='string'?saved.slice(0,160):'';
+      render();
+    }
+    function remember(){
+      try{
+        history.replaceState({...history.state,catalogSearch:search.value},'',location.href);
+      }catch{ /* Les résultats restent disponibles en navigation restreinte. */ }
+    }
+    function navigate(next,clear=false){
+      if(next===filter&&!clear)return;
+      remember();
+      filter=next;
+      if(clear)search.value='';
+      const url=new URL(location.href);
+      if(filter==='all')url.searchParams.delete('type');
       else url.searchParams.set('type',filter);
-      history.replaceState(null,'',url.pathname + url.search + url.hash);
+      try{
+        history.pushState({...history.state,catalogSearch:search.value},'',url);
+      }catch{ /* Filtrage local si l’historique est indisponible. */ }
       render();
-    }));
-    search.addEventListener('input',render);
-    window.addEventListener('popstate', () => {
-      const value = new URLSearchParams(location.search).get('type');
-      filter = Object.prototype.hasOwnProperty.call(families,value) ? value : 'all';
-      render();
-    });
-    render();
+    }
+    buttons.forEach(button=>button.addEventListener('click',()=>navigate(button.dataset.filter||'all')));
+    reset?.addEventListener('click',()=>{navigate('all',true);search.focus();});
+    search.addEventListener('input',()=>{render();remember();});
+    window.addEventListener('popstate',restore);
+    restore();
   }
   function initProductDetail() {
     const root = document.getElementById('detailRoot');

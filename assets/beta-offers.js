@@ -110,7 +110,23 @@ function apply(next){
  }
  form.reset();results.forEach(r=>r.value='');current=next;activeLabel.textContent=c.title;search.textContent=c.search;trial.textContent=c.task;trialLink.setAttribute('href',c.href);productLink.setAttribute('href',c.product);
  tasks[1].dataset.betaTask='Recherche de l’offre : '+c.title;tasks[2].dataset.betaTask='Essai pratique : '+c.title;tasks[3].dataset.betaTask='Parcours clé et coffre : '+c.title;
+ if(window.location&&window.history){
+  try{
+   const url=new URL(window.location.href);
+   url.searchParams.set('offre',current);
+   window.history.replaceState(window.history.state,'',url);
+  }catch{ /* Le parcours reste utilisable sans historique. */ }
+ }
  form.dispatchEvent(new Event('change',{bubbles:true}));sync();status.textContent='Parcours '+c.title+' chargé. Les cinq missions sont à évaluer.';return true;
 }
 chooser.disabled=false;chooser.value=current;chooser.addEventListener('change',sync);load.addEventListener('click',()=>apply(chooser.value));sync();
+if(window.location){
+ const ids=new URLSearchParams(window.location.search).getAll('offre');
+ if(ids.length===1&&lookup(ids[0])){
+  chooser.value=ids[0];
+  if(ids[0]!==current)apply(ids[0]);
+ }else if(ids.length){
+  status.textContent='Offre inconnue ou ambiguë. Le parcours Rédaction est actif. Choisissez une offre pour en changer.';
+ }
+}
 })();

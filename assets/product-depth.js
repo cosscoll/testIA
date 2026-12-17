@@ -29,6 +29,11 @@
   return;
  }
  document.title='Atelier '+product.title+' — Studio IA';
+ const beta=$('depthBeta');
+ if(beta){
+  beta.href='./beta.html?offre='+encodeURIComponent(product.id);
+  beta.hidden=false;
+ }
  const family=families[product.type]||{};
  const original=deep[product.id]||{};
  assign('depthFamily',(family.singular||'PRODUIT').toUpperCase()+' / '+product.number+' / ATELIER PUBLIC');

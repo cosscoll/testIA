@@ -13,6 +13,8 @@ const tests=[
  'scripts/audit-local-links.cjs',
  'tests/offer-finder.cjs',
  'tests/catalogue-actions.cjs',
+ 'tests/catalogue-retour.cjs',
+ 'tests/atelier-reprise.cjs',
  'tests/message-studio.cjs',
  'tests/workflow-studio.cjs',
  'tests/visual-studio.cjs',

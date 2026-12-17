@@ -51,7 +51,8 @@ $('beta-export').addEventListener('click',()=>{
  if($('beta-export').disabled)return;
  const link=document.createElement('a');
  const uri=URL.createObjectURL(new Blob([result()],{type:'text/plain;charset=utf-8'}));
- link.href=uri;link.download='studio-ia-retour-beta.txt';
+ link.href=uri;const id=new URL($('beta-product-link').href).searchParams.get('id');
+ link.download='studio-ia-retour-beta-'+(/^[a-z0-9-]+$/.test(id||'')?id:'offre')+'.txt';
  document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(uri),1000);
  status.textContent='Fichier téléchargé localement, non envoyé.';

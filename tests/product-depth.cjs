@@ -23,6 +23,7 @@ class Element {
  querySelectorAll(query){
   const found=[];
   const visit=node=>{
+   if(query==='textarea'&&node.tagName==='textarea')found.push(node);
    if(query==='input[type="checkbox"]'&&node.tagName==='input'&&node.type==='checkbox')found.push(node);
    node.children.forEach(visit);
   };
@@ -34,7 +35,7 @@ class Element {
  focus(){}
  select(){}
 }
-const ids='depthExample depthTitle depthFocus depthPageLink depthSourceLink depthInventory depthForm depthCopy depthDownload depthDemo depthFamily depthStatus depthBefore depthAfter depthExerciseTitle depthExerciseContext depthClosing depthBack depthSteps depthProcedures depthRegisters depthFields depthChecks depthCheckCount depthOutput depthMessage'.split(' ');
+const ids='depthSave depthBeta depthDraftStatus depthFile depthRestore depthExample depthTitle depthFocus depthPageLink depthSourceLink depthInventory depthForm depthCopy depthDownload depthDemo depthFamily depthStatus depthBefore depthAfter depthExerciseTitle depthExerciseContext depthClosing depthBack depthSteps depthProcedures depthRegisters depthFields depthChecks depthCheckCount depthOutput depthMessage'.split(' ');
 const callbacks={};
 let assertions=0;
 function verify(condition,label){assert.ok(condition,label);assertions++}
@@ -55,7 +56,7 @@ function simulate(product){
   getElementById(id){return elements[id]||created.find(el=>el.id===id)||null}
  };
  const context={
-  document,window:store,
+  document,window:{...store,confirm:()=>true},
   location:{search:'?id='+product.id},
   URLSearchParams,
   Blob:class FakeBlob{constructor(parts,settings){this.parts=parts;this.settings=settings}},

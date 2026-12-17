@@ -42,13 +42,14 @@ class Element{
  focus(){this.focused=true}
  select(){this.selected=true}
 }
-const ids=['beta-form','beta-device','beta-browser','beta-familiarity','beta-confusing','beta-bug','beta-improve','beta-progress-label','beta-progress','beta-copy','beta-export','beta-report','beta-status'];
+const ids=['beta-product-link','beta-form','beta-device','beta-browser','beta-familiarity','beta-confusing','beta-bug','beta-improve','beta-progress-label','beta-progress','beta-copy','beta-export','beta-report','beta-status'];
 const els=Object.fromEntries(ids.map(id=>[id,new Element()]));
+els['beta-product-link'].href='https://example.org/produit.html?id=redaction';
 const tasks=Array.from({length:5},(_,i)=>{const t=new Element();t.dataset.betaTask='Mission '+(i+1);t.result=new Element();return t;});
 const doc={getElementById:id=>els[id],querySelectorAll:query=>query==='[data-beta-task]'?tasks:[],createElement:()=>new Element(),body:new Element()};
 const sandbox={window:{},document:doc,
  navigator:{clipboard:{writeText:async text=>{copies.push(text)}}},
- URL:{createObjectURL(){created++;return 'blob:local'},revokeObjectURL(){revoked++}},
+ URL:class extends URL{static createObjectURL(){created++;return 'blob:local'} static revokeObjectURL(){revoked++}},
  Blob:class B{constructor(parts,opts){this.parts=parts;this.opts=opts}},
  setTimeout:fn=>fn(),fetch(){requests++;throw Error('Réseau interdit')}};
 vm.runInNewContext(script,sandbox,{timeout:2000,filename:'assets/beta-test.js'});
@@ -63,7 +64,7 @@ check(els['beta-report'].value.includes('Missions évaluées : 1 / 5'),'Le déco
 check(els['beta-report'].value.includes('bloquées : 1'),'Le blocage doit être comptabilisé');
 
 els['beta-export'].events.click();
-check(downloads[0]==='studio-ia-retour-beta.txt','Fichier de synthèse invalide');
+check(downloads[0]==='studio-ia-retour-beta-redaction.txt','Fichier de synthèse invalide');
 check(created===revoked,'Ressource temporaire non libérée');
 (async()=>{
  await els['beta-copy'].events.click();

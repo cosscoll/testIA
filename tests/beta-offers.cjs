@@ -21,3 +21,19 @@ consent=true;change('formation-agents');check(els['beta-offer-active'].textConte
 for(const id of Object.keys(CASES))if(id!=='formation-agents'){change(id);check(els['beta-trial-link'].attrs.href===CASES[id].href,'route dynamique '+id);check(els['beta-product-link'].attrs.href===CASES[id].product,'fiche dynamique '+id);}
 const old=els['beta-offer-active'].textContent;change('__proto__');check(els['beta-offer-active'].textContent===old&&els['beta-offer-load'].disabled,'refus injection');
 console.log('OK — '+count+' contrôles des parcours bêta.');
+for(const id of [...Object.keys(CASES),'constructor','__proto__','bad&offre=video']){
+ const location=new URL('https://example.org/beta.html?offre='+id);
+ const history={replaceState(_,title,url){location.href=url.href;}};
+ tasks.forEach(t=>t.result.value='');form.reset();
+ els['beta-offer-active'].textContent=CASES.redaction.title;
+ els['beta-product-link'].attrs.href=CASES.redaction.product;
+ vm.runInNewContext(source,{document:{getElementById:k=>els[k],querySelectorAll:()=>tasks},window:{location,history,confirm:()=>false},Event:class{},URLSearchParams,URL});
+ const expected=lookup(id)||CASES.redaction;
+ assert.equal(els['beta-offer'].value,expected.id);
+ assert.equal(els['beta-offer-active'].textContent,expected.title);
+ assert.equal(els['beta-product-link'].attrs.href,expected.product);
+ const next=expected.id==='web'?'video':'web';
+ change(next);
+ assert.equal(location.searchParams.get('offre'),next);
+}
+console.log('Liens directs OK — 11 offres et 3 entrées invalides');

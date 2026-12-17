@@ -20,6 +20,7 @@ async function run({id}){
  for(const [,key] of html.matchAll(/id="(depth\w+)"/g))els[key]=new El();
  const document={getElementById:k=>els[k],createElement:k=>new El(k),body:new El()};
  vm.runInNewContext(src,{window:{...window,confirm:()=>confirmed},document,location:{search:'?id='+id},URLSearchParams,Blob,URL:{createObjectURL:b=>{blob=b;return 'blob:test'}},setTimeout(){}});
+ assert.equal(get('Beta').href,'./beta.html?offre='+id);
  const box=get('Checks').querySelectorAll('input')[0];
  const load=async raw=>{get('File').files=[new Blob([raw])];await get('File').events.change();};
  get('Example').click();assert.ok(get('Field0').value);
