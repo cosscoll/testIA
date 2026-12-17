@@ -129,3 +129,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Restaurer les filtres et la recherche avec les boutons du navigateur. Réinitialiser une recherche vide de résultats et remettre le focus sur le champ.
 - [x] Chrome sur le domaine public, version 6310efa. Rédaction avec exemple fictif, génération, téléchargements TXT et JSON, rechargement et reprise JSON réussis. Parcours Agents personnalisés et ses deux liens vérifiés. Recherche « é-mail relance », passage de 1 à 0 résultat puis 11 après réinitialisation. Deux retours successifs rétablissent 0 puis 1 résultat.
 - [ ] Étendre ces essais aux dix autres ateliers en navigateur, sur téléphone physique et sur les parcours 3D. Contrôler les retours des testeurs avant ouverture commerciale.
+
+## 17 décembre 2026 — LIV-08, fiches accessibles sans animation
+
+- [x] Proposer une version compacte des 11 fiches, activée à la demande, en cas de panne WebGL, de préférence de mouvement réduit ou après huit secondes sans moteur.
+- [x] Vérifier dans Chrome les 11 fiches compactes et leurs destinations. Générer les 11 fiches d’essai au clavier et contrôler la disponibilité du bouton TXT.
+- [x] Télécharger TXT et JSON et reconstruire la fiche Conciergerie après réimportation.
+- [ ] Examiner le déplacement du focus après chargement d’un exemple. Tester la reprise des neuf autres brouillons et les téléphones physiques.
