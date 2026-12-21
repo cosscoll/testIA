@@ -40,3 +40,7 @@ Dix suites Node ciblées réussies. Sur chaque offre, 17 cas de refus avant et a
 [820ec88](https://github.com/cosscoll/testIA/commit/820ec88dcd6498ba89f23deef0c6a755ef8491cc). Le test node tests/order-store.cjs utilise une base temporaire, deux connexions et des preuves de paiement fictives. Les 16 appels répétés aboutissent à une attribution et 15 doublons. Un remboursement pendant la livraison empêche la remise du lien. Un achat distinct conserve ses propres droits. Les données de test sont supprimées à la fin. Les onze suites ciblées passent sous Node 24. Le test SQLite exige node:sqlite.
 
 Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test exclus du site HTTP 404. Aucune base distante modifiée. Les clés et prestataires réels restent à raccorder.
+
+## 21 décembre 2026 — Exercices avec corrigés
+
+[1d9bee7](https://github.com/cosscoll/testIA/commit/1d9bee7c80d99e62199a6640350c37be00c96327) déployé. Chrome a affiché une réponse correcte et deux réponses à revoir par atelier, sans débordement à la largeur testée. Sur IA au quotidien, le cas apparaît dans la fiche et une modification remet les contrôles à zéro et désactive l’export périmé. Le brouillon a été téléchargé. La connexion distante s’est arrêtée pendant la réimportation. Aucun test sur téléphone physique.

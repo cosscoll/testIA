@@ -164,3 +164,9 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Vérifier sur deux connexions la persistance, la répétition de 16 appels, l’annulation intégrale d’une transaction interrompue, la séparation des acheteurs et la révocation par commande.
 - [ ] Confirmer la règle commerciale pour les remboursements partiels avant production. En test, la commande concernée est bloquée en entier.
 - [ ] Identifier une base dédiée Studio IA et valider les fournisseurs d’identité, paiement et stockage. SQLite est un banc d’essai local.
+
+## 21 décembre 2026 — Cas pratiques et contrôles qualité
+- [x] Proposer un exercice à trois choix avec corrigé par atelier, indépendant des quatre contrôles déclaratifs.
+- [x] Inclure le cas et son corrigé dans la fiche texte et réinitialiser les contrôles si le brief est modifié.
+- [x] Vérifier sous Chrome en production les 33 choix et le retour explicatif des onze ateliers. Vérifier la remise à zéro sur IA au quotidien.
+- [ ] Terminer la reprise réelle du fichier JSON depuis le sélecteur. La session Chrome a été interrompue à cette étape. Les onze parcours simulés réussissent.
