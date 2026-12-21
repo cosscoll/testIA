@@ -24,3 +24,7 @@ Tests Node sur DOM simulé réussis pour les 11 offres. Test Playwright fourni, 
 ## 17 décembre 2026 — Saisie des ateliers
 
 [a2a459b](https://github.com/cosscoll/testIA/commit/a2a459bff1bdfdfff19bebb46dc4f25eed39cf9c) publié sur Vercel. Correction du défilement au clic, progression, premier champ vide et message de fiche partielle. Trois fichiers publics comparés aux sources. Génération et activation de l’export réussies dans Chrome sur les onze offres. Réimportation Visuels non confirmée après expiration du délai de contrôle distant.
+
+## 21 décembre 2026 — Espace local et reprise
+
+[4f76dee](https://github.com/cosscoll/testIA/commit/4f76dee635336a10764a5134d69bba64b449ee11) en production. La page compte lit les favoris du navigateur et permet d’ouvrir un brouillon dans l’atelier correspondant. Seul l’identifiant public de l’offre est inscrit dans l’URL. Les favoris restent indépendants des droits payants. Neuf suites Node ciblées réussies et six fichiers web identiques aux sources. La reprise universelle reste à vérifier en navigateur.

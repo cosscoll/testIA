@@ -143,3 +143,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Afficher la progression des cinq réponses, accéder au premier champ vide et signaler les fiches partielles sans bloquer leur export.
 - [x] Chrome en production, onze parcours successifs à la souris. Chaque compteur passe de 0 à 5, le document est généré et le bouton TXT devient actif. Avertissement de fiche partielle et focus vérifiés sur Conciergerie.
 - [ ] Reprendre les neuf essais JSON restants dans un navigateur. Le test Visuels a dépassé le délai de la session distante. Les tests Node des onze reprises passent en simulation.
+
+## 21 décembre 2026 — Espace local
+- [x] Accéder depuis la sélection aux favoris du navigateur, aux fiches légères et aux ateliers, sans authentification.
+- [x] Reprendre un fichier JSON sans connaître l’offre. Valider sa structure et restaurer les réponses et contrôles sans les transmettre au serveur.
+- [x] Vérifier les onze parcours avec DOM simulé et les six fichiers publics sur Vercel.
+- [ ] Vérifier le nouveau sélecteur de fichiers en navigateur et sur téléphone. Les essais historiques de reprise restent à terminer.
+- [ ] LIV-11 — intégrer et vérifier la chaîne commande, autorisation et livraison avant ouverture.
