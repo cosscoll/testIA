@@ -170,3 +170,8 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Inclure le cas et son corrigé dans la fiche texte et réinitialiser les contrôles si le brief est modifié.
 - [x] Vérifier sous Chrome en production les 33 choix et le retour explicatif des onze ateliers. Vérifier la remise à zéro sur IA au quotidien.
 - [ ] Terminer la reprise réelle du fichier JSON depuis le sélecteur. La session Chrome a été interrompue à cette étape. Les onze parcours simulés réussissent.
+
+## 21 décembre 2026 — Reprise par texte
+- [x] Proposer une copie JSON volontaire et une reprise par collage pour les 11 ateliers. Limiter le texte à 64 Kio et ignorer la fin d’une lecture de fichier après une nouvelle saisie.
+- [x] Vérifier les deux chemins de reprise en DOM simulé et les trois fichiers web en production.
+- [ ] Confirmer le parcours de collage en navigateur et poursuivre le contrôle du sélecteur de fichiers.

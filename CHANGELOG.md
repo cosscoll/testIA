@@ -44,3 +44,7 @@ Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test e
 ## 21 décembre 2026 — Exercices avec corrigés
 
 [1d9bee7](https://github.com/cosscoll/testIA/commit/1d9bee7c80d99e62199a6640350c37be00c96327) déployé. Chrome a affiché une réponse correcte et deux réponses à revoir par atelier, sans débordement à la largeur testée. Sur IA au quotidien, le cas apparaît dans la fiche et une modification remet les contrôles à zéro et désactive l’export périmé. Le brouillon a été téléchargé. La connexion distante s’est arrêtée pendant la réimportation. Aucun test sur téléphone physique.
+
+## 21 décembre 2026 — Reprise par copier-coller
+
+[0c1a9ed](https://github.com/cosscoll/testIA/commit/0c1a9ed3faf74dc4826d961fc81955c62517e248) déployé. Le JSON copié est identique au fichier exporté. La copie nécessite une action explicite et le navigateur peut la refuser. Le téléchargement reste disponible. Les 22 reprises simulées, par fichier et par texte, passent sur les 11 ateliers. Aucun stockage automatique ajouté.
