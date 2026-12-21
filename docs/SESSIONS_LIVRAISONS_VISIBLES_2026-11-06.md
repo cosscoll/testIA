@@ -150,3 +150,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Vérifier les onze parcours avec DOM simulé et les six fichiers publics sur Vercel.
 - [ ] Vérifier le nouveau sélecteur de fichiers en navigateur et sur téléphone. Les essais historiques de reprise restent à terminer.
 - [ ] LIV-11 — intégrer et vérifier la chaîne commande, autorisation et livraison avant ouverture.
+
+## 21 décembre 2026 — LIV-11, bibliothèque privée hors production
+- [x] Relier les contrôles de paiement, de commande, de produit, de bénéficiaire et de ressource dans un contrat serveur testé hors production.
+- [x] Limiter la liste visible au titre, à l’identifiant, à la version et à la date d’expiration de chaque ressource admissible.
+- [x] Revérifier identité et droits après préparation du lien. Vérifier les refus lors des remboursements, révocations et changements de version.
+- [ ] Raccorder un fournisseur d’identité, une lecture transactionnelle des commandes et droits, le paiement canonique et le stockage privé. Remplacer la dépendance au point d’entrée de test de l’autorisation par un module serveur partagé avant tout raccordement.
+- [ ] Vérifier avec comptes de test distincts la livraison réelle, l’expiration et le traitement des liens déjà remis avant révocation. Maintenir les ventes fermées en attendant la validation produit et commerciale.

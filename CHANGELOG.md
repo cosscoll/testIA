@@ -28,3 +28,9 @@ Tests Node sur DOM simulé réussis pour les 11 offres. Test Playwright fourni, 
 ## 21 décembre 2026 — Espace local et reprise
 
 [4f76dee](https://github.com/cosscoll/testIA/commit/4f76dee635336a10764a5134d69bba64b449ee11) en production. La page compte lit les favoris du navigateur et permet d’ouvrir un brouillon dans l’atelier correspondant. Seul l’identifiant public de l’offre est inscrit dans l’URL. Les favoris restent indépendants des droits payants. Neuf suites Node ciblées réussies et six fichiers web identiques aux sources. La reprise universelle reste à vérifier en navigateur.
+
+## 21 décembre 2026 — Bibliothèque privée hors production
+
+[9c062a6](https://github.com/cosscoll/testIA/commit/9c062a686640dd9cdcadc9b48dafa1e2aca78814) synchronisé avec GitHub. Le contrat dans docs/commerce/customer-library.cjs compose les contrôles existants. Le stockage, les identités et les paiements des essais sont fictifs. Aucun lien réel émis. Le contrôle final peut empêcher la remise d’un nouveau lien mais ne révoque pas un lien déjà remis.
+
+Dix suites Node ciblées réussies. Sur chaque offre, 17 cas de refus avant et après préparation du lien et quatre changements pendant la livraison ont été testés. Vercel READY, page compte HTTP 200, API compte volontairement fermée HTTP 503. Le contrat et son test répondent HTTP 404 sur le domaine public.
