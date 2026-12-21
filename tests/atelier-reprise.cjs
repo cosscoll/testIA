@@ -15,13 +15,25 @@ async function run({id}){
   querySelectorAll(s){return this.all().filter(n=>n.tag===(s==='textarea'?'textarea':'input'));}
   addEventListener(k,f){this.events[k]=f;}
   click(){this.events.click?.();}
-  focus(){this.focused=true;} setAttribute(){} remove(){}
+  focus(){this.focused=true;} setAttribute(k,v){this[k]=v;} remove(){}
  }
  for(const [,key] of html.matchAll(/id="(depth\w+)"/g))els[key]=new El();
  const document={getElementById:k=>els[k],createElement:k=>new El(k),body:new El()};
  vm.runInNewContext(src,{window:{...window,confirm:()=>confirmed},document,location:{search:'?id='+id},URLSearchParams,Blob,URL:{createObjectURL:b=>{blob=b;return 'blob:test'}},setTimeout(){}});
  assert.equal(get('Beta').href,'./beta.html?offre='+id);
  const box=get('Checks').querySelectorAll('input')[0];
+ const group=get('Challenge').children[0];
+ const buttons=group.children.filter(el=>el.tag==='button');
+ assert.equal(buttons.length,3);
+ let correct=0;
+ for(const b of buttons){
+  b.click();const text=group.children.at(-1).textContent;
+  assert.ok(text.length>65);
+  if(text.startsWith('Bonne réponse.'))correct++;
+  assert.equal(buttons.filter(x=>x['aria-pressed']==='true').length,1);
+  assert.equal(b['aria-pressed'],'true');assert.equal(box.checked,false);
+ }
+ assert.equal(correct,1);
  const load=async raw=>{get('File').files=[new Blob([raw])];await get('File').events.change();};
  get('Next').click();assert.equal(get('Field0').focused,true);
  get('Field0').focused=false;
@@ -63,6 +75,13 @@ async function run({id}){
  assert.ok(get('Checks').querySelectorAll('input')[0].checked);
  get('Form').events.submit({preventDefault(){}});
  assert.ok(get('Output').value.includes('Été '+id));
+ assert.ok(get('Output').value.includes('CAS PRATIQUE'));
+ assert.ok(get('Output').value.includes('Réponse attendue'));
+ get('Field0').value='Autre objectif';
+ get('Fields').events.input();
+ assert.equal(get('Checks').querySelectorAll('input')[0].checked,false);
+ assert.equal(get('Download').disabled,true);
+ assert.match(get('Message').textContent,/à refaire/);
 }
 assert.equal(window.TESTIA_PRODUCTS.length,11);
 Promise.all(window.TESTIA_PRODUCTS.map(run)).then(()=>console.log('11 ateliers OK'));

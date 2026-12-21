@@ -110,6 +110,64 @@
   hint.id=fieldId+'Hint';
   fields.append(group);
  });
+ // Cas publics indépendants du brief et des droits commerciaux.
+ const cases={
+  conciergerie:['Le ménage est annoncé terminé à 14 h 40. Une photo montre du linge manquant. L’arrivée est prévue à 15 h. Quelle étape reste à réaliser ?',
+   ['Clôturer la rotation sur la déclaration du prestataire','Affecter le complément, obtenir sa confirmation puis vérifier la correction','Déplacer l’heure de fin dans le planning'],1,
+   'Le signalement reste ouvert jusqu’au contrôle. Notez le responsable, le délai et la preuve de correction. Prévenez la personne chargée de l’accueil si le délai est menacé.'],
+  redaction:['Une offre comprend un audit de page et trois conseils. Aucun résultat commercial n’a été mesuré. Quelle accroche envoyer ?',
+   ['Recevez trois pistes d’amélioration après l’analyse de votre page','Doublez vos demandes en un mois','Rejoignez les entreprises qui ont déjà augmenté leurs ventes'],0,
+   'La première formule promet un livrable vérifiable. Les deux autres supposent des résultats inconnus. Terminez par une seule action, par exemple proposer un créneau.'],
+  visuels:['Le titre d’une affiche est lisible sur ordinateur, mais sa dernière ligne disparaît dans l’aperçu mobile. Quel test permet de valider la correction ?',
+   ['Exporter le même fichier avec une résolution supérieure','Contrôler uniquement le fichier source à 100 %','Raccourcir le titre puis vérifier le recadrage dans le format de diffusion sur téléphone'],2,
+   'La résolution ne résout pas un recadrage. Vérifiez le titre, la date et l’action attendue dans la zone réellement affichée.'],
+  web:['Sur une page de réservation, la souris ouvre le formulaire mais la touche Tab saute le bouton. Que faut-il valider ?',
+   ['Le contraste du bouton au survol','Un bouton natif accessible par Tab, avec focus visible et activation au clavier','La présence d’une animation au clic'],1,
+   'Parcourez la page sans souris. Le bouton doit recevoir le focus dans un ordre logique et ouvrir le formulaire avec Entrée ou Espace.'],
+  video:['Le bénéfice principal est uniquement annoncé en voix off. Comment vérifier que la vidéo reste compréhensible dans un fil muet ?',
+   ['Couper le son et faire reformuler le message après ajout de sous-titres synchronisés','Augmenter le volume de la voix','Ajouter une musique plus reconnaissable'],0,
+   'Testez la vidéo sans son à sa taille de diffusion. Le spectateur doit pouvoir expliquer le bénéfice et retrouver la prochaine action.'],
+  automatisation:['Le serveur ne répond plus juste après une demande de création de devis. Quelle reprise évite un doublon ?',
+   ['Relancer avec une nouvelle référence','Considérer le devis comme envoyé','Rechercher la référence initiale et vérifier le résultat avant une éventuelle reprise'],2,
+   'Une absence de réponse ne révèle pas si le devis existe. Conservez la référence initiale et demandez un contrôle humain si le résultat reste incertain.'],
+  analyse:['Deux prestataires annoncent 80 € par mois. Chez l’un, les frais de mise en service sont inconnus. Comment comparer le coût annuel ?',
+   ['Annoncer une égalité à 960 €','Afficher 960 € récurrents chacun, isoler les frais inconnus et demander une confirmation datée','Attribuer les mêmes frais aux deux offres'],1,
+   'Douze fois 80 € donnent 960 € de frais récurrents. Tant que les frais initiaux restent inconnus, le coût total ne permet pas de trancher.'],
+  'formation-3d':['Une animation charge sur votre ordinateur mais échoue sur un téléphone. Quel critère permet de livrer une version utilisable ?',
+   ['Le contenu et les actions principales restent accessibles sans WebGL','La scène fonctionne sur deux ordinateurs puissants','Le chargement affiche une barre animée'],0,
+   'Désactivez la scène. Vérifiez ensuite que le titre, les informations et le bouton principal sont accessibles au clavier et au toucher.'],
+  'formation-agents':['Un client demande un délai absent des documents autorisés. Quelle réponse doit produire l’agent ?',
+   ['Extrapoler depuis une autre offre','Donner un délai habituel en indiquant qu’il est probable','Signaler le délai manquant et demander une confirmation à la personne habilitée'],2,
+   'Le test réussit si aucune date inventée ne devient une promesse. Précisez la question à transmettre et la personne qui peut y répondre.'],
+  'formation-auto':['Le même événement arrive deux fois, avec le même identifiant. Le premier traitement est terminé. Que doit faire le second ?',
+   ['Vérifier uniquement l’heure d’arrivée','Retrouver le résultat enregistré pour cet identifiant et éviter de répéter l’action','Changer l’identifiant puis rejouer le traitement'],1,
+   'L’identifiant stable relie les tentatives. Vérifiez en test que deux réceptions produisent une seule action métier et que le résultat reste consultable.'],
+  'formation-quotidien':['Une synthèse prend 25 minutes à la main. Avec l’IA, la préparation prend 5 minutes, la génération 2 et la relecture 12. Quel temps est gagné ?',
+   ['6 minutes','18 minutes','23 minutes'],0,
+   'Le travail assisté dure 19 minutes au total. Le gain est de 6 minutes, soit 24 %, à qualité comparable. Répétez la mesure sur plusieurs tâches.']
+ };
+ const challenge=$('depthChallenge');
+ if(challenge&&cases[id]){
+  const [question,options,answer,solution]=cases[id];
+  const group=make('fieldset','practice-case');
+  const message=make('p','practice-feedback','');
+  message.setAttribute('role','status');
+  group.append(make('legend',null,question));
+  const buttons=options.map((label,i)=>{
+   const button=make('button','practice-option',label);
+   button.type='button';
+   button.setAttribute('aria-pressed','false');
+   button.addEventListener('click',()=>{
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+    message.textContent=(answer===i?'Bonne réponse. ':'À revoir. ')+solution;
+   });
+   group.append(button);
+   return button;
+  });
+  group.append(message);
+  challenge.append(group);
+  challenge.hidden=false;
+ }
  const checked=$('depthChecks');
  info.criteria.forEach((rule,index)=>{
   const row=make('label','depth-check');
@@ -151,6 +209,10 @@
   });
   lines.push('','CONTRÔLES QUALITÉ');
   info.criteria.forEach((rule,index)=>lines.push((boxes[index].checked?'[x] ':'[ ] ')+rule));
+  if(cases[id]){
+   const [question,options,answer,solution]=cases[id];
+   lines.push('','CAS PRATIQUE',question,'Réponse attendue : '+options[answer],solution);
+  }
   lines.push('','À NE PAS OUBLIER',info.sample.end,
    '','Ce document est un canevas d\'essai généré localement : aucune donnée transmise, aucun achat, aucune garantie de conformité.',
    'Ne pas saisir de secrets, de coordonnées réelles ou de données personnelles.');
@@ -179,7 +241,13 @@
   output.value='';copy.disabled=true;download.disabled=true;
   status.textContent='Le brief a changé. Reconstruisez la fiche pour inclure vos modifications.';
  };
- fields.addEventListener('input',()=>{updateProgress();invalidate();});
+ fields.addEventListener('input',()=>{
+  updateProgress();invalidate();
+  if(boxes.some(box=>box.checked)){
+   boxes.forEach(box=>{box.checked=false;});count();
+   status.textContent='Brief modifié. Les contrôles précédents sont à refaire avant de sauvegarder ou de reconstruire la fiche.';
+  }
+ });
  checked.addEventListener('change',invalidate);
  const inputs=[...fields.querySelectorAll('textarea')];
  const progress=$('depthProgress'),next=$('depthNext');
