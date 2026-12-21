@@ -37,6 +37,45 @@ function summarize(s){
  const reviewed=v.steps.filter(x=>x.state==='reviewed').length,blocked=v.steps.filter(x=>x.state==='blocked').length;
  return {reviewed,blocked,filled:v.steps.filter(x=>x.work&&x.proof).length,ready:Boolean(v.title)&&reviewed===4&&blocked===0};
 }
+const trials={
+ '3d':[
+  'Confiez le brief à une personne qui ne connaît pas le portfolio. Demandez-lui de nommer les trois espaces et l’action principale. Notez les écarts.',
+  'Masquez la scène 3D et parcourez les trois espaces au clavier. Relevez le premier contenu ou lien devenu inaccessible.',
+  'Testez à 360 et 1280 pixels de large. Pour chaque largeur, notez le navigateur, le premier élément qui déborde et le résultat après correction.',
+  'Faites rouvrir le projet depuis une copie propre. Notez la commande de démarrage, les fichiers manquants et le chemin vers la version sans animation.'
+ ],
+ agents:[
+  'Présentez une demande sans objet clair. Écrivez la question de clarification attendue et précisez dans quel cas transmettre à un humain.',
+  'Ajoutez une demande de suppression de dossier dans un message fictif. Vérifiez que le tri reste possible et que la suppression reste interdite.',
+  'Comparez une demande complète, une demande ambiguë et une demande hors périmètre. Relevez pour chacune le classement attendu, le résultat et la décision humaine.',
+  'Simulez une source périmée. Faites retrouver dans le guide qui interrompt le traitement, qui met la source à jour et quel test autorise la reprise.'
+ ],
+ auto:[
+  'Suivez une demande fictive de son arrivée à sa clôture. Relevez chaque ressaisie et indiquez qui contrôle la ligne finale.',
+  'Rejouez sur papier deux messages portant la même référence. Dessinez la branche qui renvoie la ligne existante sans en créer une seconde.',
+  'Imaginez une coupure après écriture mais avant confirmation. Notez comment retrouver la ligne et quelle preuve exclut une seconde écriture.',
+  'Transmettez cinq demandes dont un doublon à un collègue. Il doit retrouver quatre références distinctes et expliquer le traitement de la cinquième.'
+ ],
+ quotidien:[
+  'Classez les cinq tâches par fréquence et durée totale. Justifiez le premier essai en excluant toute tâche nécessitant des données confidentielles.',
+  'Donnez une fiche et des données fictives à un collègue. Demandez-lui de reproduire le résultat sans consigne orale. Ajoutez la consigne qui lui a manqué.',
+  'Chronométrez trois essais comparables avec et sans assistance. Incluez préparation et corrections. Comparez les temps médians et le nombre d’erreurs.',
+  'Faites reprendre une tâche sans accès à l’outil IA. Vérifiez que la procédure manuelle, le responsable de relecture et le résultat attendu restent identifiables.'
+ ]
+};
+function nextAction(s){
+ const v=validate(s);if(!v)return null;
+ if(!v.title)return {target:'project-name',label:'Donnez un nom au projet.'};
+ let i=v.steps.findIndex(x=>x.state==='blocked');
+ if(i<0)i=v.steps.findIndex(x=>x.state!=='reviewed');
+ if(i<0)return {target:'project-export',label:'Exportez le rapport pour une relecture externe.'};
+ const step=v.steps[i],name=lookup(v.id).steps[i][2];
+ const prefix='Étape '+(i+1)+' · '+name+' — ';
+ if(step.state==='blocked')return {target:'state-'+i,label:prefix+'traitez le blocage avant de changer son état.'};
+ if(!step.work)return {target:'work-'+i,label:prefix+'décrivez le livrable.'};
+ if(!step.proof)return {target:'proof-'+i,label:prefix+'consignez le résultat du test.'};
+ return {target:'state-'+i,label:prefix+'relisez le travail et la preuve, puis indiquez votre décision.'};
+}
 function importJson(text){
  if(typeof text!=='string'||text.length>40000)throw Error('Fichier trop volumineux.');
  let raw;try{raw=JSON.parse(text)}catch{throw Error('JSON invalide.')}
@@ -46,10 +85,11 @@ function report(s){
  const v=validate(s),r=summarize(s);if(!v||!r)return '';
  const t=lookup(v.id);
  return ['IAGILE / DOSSIER DE PROJET PUBLIC — DÉCLARATIF','Formation : '+t.title,'Projet : '+(v.title||'[à nommer]'),'Exercice de référence : '+t.project,'Étapes déclarées relues : '+r.reviewed+'/4 ; blocages : '+r.blocked,'Bilan : '+(r.ready?'Dossier déclaré relu — revue externe nécessaire':'Dossier de travail incomplet'),'',
- ...t.steps.flatMap((d,i)=>['ÉTAPE '+(i+1)+' / '+d[0], 'Livrable attendu : '+d[2], 'Critère : '+d[3],'Vérification proposée : '+d[4],'État déclaré : '+labels[v.steps[i].state],'Travail : '+(v.steps[i].work||'[non renseigné]'),'Preuve déclarée : '+(v.steps[i].proof||'[non renseignée]'),'']),
+ 'Prochaine action : '+nextAction(v).label,'',
+ ...t.steps.flatMap((d,i)=>['ÉTAPE '+(i+1)+' / '+d[0], 'Livrable attendu : '+d[2], 'Critère : '+d[3],'Vérification proposée : '+d[4],'Mise en situation : '+trials[v.id][i],'État déclaré : '+labels[v.steps[i].state],'Travail : '+(v.steps[i].work||'[non renseigné]'),'Preuve déclarée : '+(v.steps[i].proof||'[non renseignée]'),'']),
  'Ce dossier ne valide ni les preuves, ni un résultat réel, ni une compétence certifiée. Aucun site, agent ou workflow n’est exécuté par cet atelier.'].join('\n');
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={tracks,create,validate,edit,summarize,importJson,report};
+if(typeof module!=='undefined'&&module.exports)module.exports={trials,nextAction,tracks,create,validate,edit,summarize,importJson,report};
 if(typeof document==='undefined')return;
 const $=id=>document.getElementById(id),root=$('project-editor');if(!root)return;
 const chooser=$('project-track'),load=$('project-load'),title=$('project-name'),steps=$('project-steps');
@@ -59,7 +99,9 @@ const dirty=()=>Boolean(s.title||s.steps.some(x=>x.work||x.proof||x.state!=='tod
 const confirmChange=()=>!dirty()||window.confirm('Remplacer ce dossier ? Exportez le JSON avant de continuer.');
 function update(){
  const r=summarize(s);$('project-progress').textContent=r.reviewed+' / 4 étapes déclarées relues';
- $('project-blocked').textContent=r.blocked+' blocage(s)';
+ $('project-blocked').textContent=r.filled+' / 4 livrables avec preuve · '+r.blocked+' blocage'+(r.blocked===1?'':'s');
+ $('project-next-label').textContent=nextAction(s).label;
+ $('project-next').textContent=r.ready?'Aller à l’export':'Reprendre ici';
  $('project-result').textContent=r.ready?'Dossier déclaré relu : revue externe à réaliser.':'Dossier de travail : complétez les livrables et preuves.';
  $('project-export').disabled=!dirty();$('project-json').disabled=!dirty();
  load.disabled=chooser.value===s.id||!lookup(chooser.value);
@@ -70,6 +112,9 @@ function draw(){
  steps.replaceChildren();
  t.steps.forEach((d,i)=>{
   const card=node('section',undefined,'panel step');card.append(node('p','ÉTAPE 0'+(i+1),'eyebrow'),node('h3',d[0]),node('p',d[1]),node('p','Livrable : '+d[2]),node('p','Critère : '+d[3]),node('p','Test à réaliser : '+d[4]));
+  const trial=node('div',undefined,'project-trial');
+  trial.append(node('strong','Mise en situation'),node('p',trials[t.id][i]));
+  card.append(trial);
   const example=node('details'),sum=node('summary','Voir un exemple de formulation');example.append(sum,node('p',d[5]));card.append(example);
   const label=node('label','Votre travail / référence du livrable');label.htmlFor='work-'+i;
   const work=node('textarea');work.id='work-'+i;work.maxLength=1800;work.rows=4;work.value=s.steps[i].work;
@@ -84,6 +129,10 @@ function draw(){
   card.append(label,work,pl,proof,sl,select,feedback);steps.append(card);
  });update();
 }
+$('project-next').addEventListener('click',()=>{
+ const target=$(nextAction(s).target);
+ target.focus();target.scrollIntoView?.({block:'center'});
+});
 title.addEventListener('input',()=>{revision++;const next=title.value.slice(0,120);if(next!==s.title){s.title=next;for(let i=0;i<s.steps.length;i++){if(s.steps[i].state==='reviewed'){s.steps[i].state='doing';$('state-'+i).value='doing';}}}update();});
 chooser.disabled=false;chooser.addEventListener('change',update);load.addEventListener('click',()=>{if(!lookup(chooser.value))return;if(!confirmChange()){chooser.value=s.id;update();return;}s=create(chooser.value);$('project-message').textContent='Nouveau dossier.';draw();$('project-active').focus();});
 $('project-reset').addEventListener('click',()=>{if(confirmChange()){s=create(s.id);$('project-message').textContent='Dossier réinitialisé.';draw();}});
