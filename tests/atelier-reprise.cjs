@@ -4,9 +4,9 @@ const read=p=>fs.readFileSync(require('node:path').join(__dirname,'..',p),'utf8'
 const window={};
 for(const name of ['data','product-depth-data'])vm.runInNewContext(read('assets/'+name+'.js'),{window});
 const html=read('atelier-produit.html'),src=read('assets/product-depth.js');
-async function run({id}){
+async function run({id},pasteMode){
  const els={},get=k=>els['depth'+k];
- let confirmed=false,blob;
+ let confirmed=false,blob,copied;
  class El {
   constructor(tag){this.tag=tag;this.children=[];this.value='';this.events={};this.checked=false;}
   set id(v){els[v]=this;}
@@ -19,7 +19,7 @@ async function run({id}){
  }
  for(const [,key] of html.matchAll(/id="(depth\w+)"/g))els[key]=new El();
  const document={getElementById:k=>els[k],createElement:k=>new El(k),body:new El()};
- vm.runInNewContext(src,{window:{...window,confirm:()=>confirmed},document,location:{search:'?id='+id},URLSearchParams,Blob,URL:{createObjectURL:b=>{blob=b;return 'blob:test'}},setTimeout(){}});
+ vm.runInNewContext(src,{navigator:{clipboard:{writeText:async text=>{copied=text;}}},window:{...window,confirm:()=>confirmed},document,location:{search:'?id='+id},URLSearchParams,Blob,URL:{createObjectURL:b=>{blob=b;return 'blob:test'}},setTimeout(){}});
  assert.equal(get('Beta').href,'./beta.html?offre='+id);
  const box=get('Checks').querySelectorAll('input')[0];
  const group=get('Challenge').children[0];
@@ -47,6 +47,8 @@ async function run({id}){
  get('Fields').events.input();
  get('Field0').value='Été '+id;box.checked=true;
  get('Save').click();const raw=await blob.text(),data=JSON.parse(raw);
+ await get('CopyDraft').events.click();
+ assert.equal(copied,raw);
  assert.equal(data.product,id);
  get('Example').click();assert.equal(get('Field0').value,'Été '+id);
  let cancelled=false;
@@ -68,7 +70,18 @@ async function run({id}){
  for(const invalid of ['null','{','a'.repeat(65537),JSON.stringify({...data,product:'__proto__'}),JSON.stringify({...data,answers:[3]}),JSON.stringify({...data,schema:'old'})]){
   await upload(invalid);assert.equal(url,null);assert.equal(get('Content').hidden,true);assert.equal(get('Choose').disabled,false);
  }
- await upload(raw);
+ if(pasteMode){
+  const input=get('Raw');
+  input.value='invalid';get('Paste').click();assert.equal(url,null);
+  get('Erase').click();assert.equal(input.value,'');
+  input.value='é'.repeat(35000);get('Paste').click();assert.match(get('ReadStatus').textContent,/volumineux/);
+  let resolve;
+  get('Pick').files=[{size:5,text:()=>new Promise(r=>resolve=r)}];
+  const pending=get('Pick').events.change();
+  input.value=copied;input.events.input();get('Paste').click();
+  resolve('invalid');await pending;
+  assert.equal(input.value,'');assert.equal(get('ReadStatus').textContent,'');
+ }else await upload(raw);
  assert.equal(url,'./atelier-produit.html?id='+id);
  assert.equal(get('Content').hidden,false);assert.equal(get('Resume').hidden,true);
  assert.equal(get('Field0').value,'Été '+id);assert.equal(get('Field0').focused,true);
@@ -84,4 +97,4 @@ async function run({id}){
  assert.match(get('Message').textContent,/à refaire/);
 }
 assert.equal(window.TESTIA_PRODUCTS.length,11);
-Promise.all(window.TESTIA_PRODUCTS.map(run)).then(()=>console.log('11 ateliers OK'));
+Promise.all(window.TESTIA_PRODUCTS.flatMap(item=>[run(item,true),run(item,false)])).then(()=>console.log('11 ateliers OK'));

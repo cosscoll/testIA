@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="./assets/unifie.css">
 <link rel="stylesheet" href="./assets/unified-advisor.css">
 <link rel="stylesheet" href="./assets/charte-control-03.css">
-<link rel="stylesheet" href="./assets/product-depth.css?v=20261221b">
+<link rel="stylesheet" href="./assets/product-depth.css?v=20261221c">
 <script defer src="./assets/data.js"></script>
 <script defer src="./assets/site.js"></script>
 <script defer src="./assets/product-depth-data.js"></script>
-<script defer src="./assets/product-depth.js?v=20261221b"></script>
+<script defer src="./assets/product-depth.js?v=20261221c"></script>
 <script defer src="./assets/unified-advisor.js"></script>
 </head>
 <body class="obscure-pop depth-page">
@@ -43,6 +43,13 @@
     <input id="depthPick" type="file" accept=".json,application/json" hidden aria-label="Brouillon à reprendre">
     <a class="depth-secondary" href="./compte.html">Mes ateliers</a>
    </div>
+   <details class="resume-paste">
+    <summary>Coller le texte d’un brouillon JSON</summary>
+    <label for="depthRaw">Texte copié depuis « Copier le brouillon »</label>
+    <textarea id="depthRaw" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Collez ici le contenu du brouillon"></textarea>
+    <button class="depth-primary" type="button" id="depthPaste">Ouvrir ce brouillon</button>
+    <button class="depth-secondary" type="button" id="depthErase">Effacer le texte</button>
+   </details>
    <p class="depth-live" role="status" id="depthReadStatus">Fichier de 64 Kio maximum. Les fichiers de sélection s’ouvrent dans « Ma sélection ».</p>
    <a class="depth-secondary" href="./selection.html">Ma sélection</a>
   </div>
@@ -94,9 +101,11 @@
       <p>Pour continuer plus tard, gardez un brouillon sur votre appareil. Il contient vos réponses et vos contrôles. Aucune sauvegarde automatique.</p>
       <div class="depth-form-actions">
        <button type="button" class="depth-secondary" id="depthSave">Sauvegarder en JSON</button>
+       <button type="button" class="depth-secondary" id="depthCopyDraft">Copier le brouillon</button>
        <button type="button" class="depth-secondary" id="depthRestore">Reprendre un brouillon</button>
        <input hidden type="file" id="depthFile" accept=".json,application/json" aria-label="Brouillon JSON">
       </div>
+      <p>Pour reprendre sans fichier, copiez le brouillon puis collez-le dans <a href="./atelier-produit.html?reprise=1" target="_blank" rel="noopener noreferrer">Reprendre un brouillon ↗</a>. Le presse-papiers peut être partagé entre appareils. Évitez les données sensibles.</p>
       <p class="depth-live" id="depthDraftStatus" role="status"></p>
       <div id="depthFields"></div>
       <div class="depth-progress">

@@ -19,20 +19,35 @@
  if(params.get('reprise')==='1'&&!params.has('id')){
   const intro=$('depthResume'),content=$('depthContent'),pick=$('depthPick'),button=$('depthChoose'),report=$('depthReadStatus');
   intro.hidden=false;content.hidden=true;document.title='Reprendre un brouillon — Studio IA';
+  const raw=$('depthRaw'),paste=$('depthPaste'),erase=$('depthErase');
+  let opened=false,revision=0;
+  function resume(text){
+   if(opened)return;
+   if(text.length>65536||new Blob([text]).size>65536){report.textContent='Brouillon trop volumineux (64 Kio maximum).';return;}
+   let data;
+   try{data=JSON.parse(text);}catch{report.textContent='JSON illisible. Copiez le brouillon complet.';return;}
+   if(!catalog.some(p=>p.id===data?.product)||!valid(data,depths[data.product])){
+    report.textContent='Format incompatible. Utilisez un brouillon Studio IA, et non une sélection ou un dossier IAgile.';return;
+   }
+   openWorkshop(data.product,data);
+   opened=true;raw.value='';intro.hidden=true;content.hidden=false;
+   try{window.history.replaceState(null,'','./atelier-produit.html?id='+encodeURIComponent(data.product));}catch{}
+   $('depthField0').focus();
+  }
+  raw.addEventListener('input',()=>{revision++;report.textContent='';});
+  erase.addEventListener('click',()=>{revision++;raw.value='';report.textContent='Texte effacé.';raw.focus();});
+  paste.addEventListener('click',()=>{revision++;resume(raw.value);});
   button.addEventListener('click',()=>pick.click());
   pick.addEventListener('change',async()=>{
    const file=pick.files[0];pick.value='';
-   if(!file||button.disabled)return;
+   if(!file||button.disabled||opened)return;
+   const ticket=++revision;
    button.disabled=true;
    try{
     if(file.size>65536){report.textContent='Fichier trop volumineux (64 Kio maximum).';return;}
-    const data=JSON.parse(await file.text());
-    if(!catalog.some(p=>p.id===data?.product)||!valid(data,depths[data.product]))throw Error();
-    openWorkshop(data.product,data);
-    intro.hidden=true;content.hidden=false;
-    try{window.history.replaceState(null,'','./atelier-produit.html?id='+encodeURIComponent(data.product));}catch{}
-    $('depthField0').focus();
-   }catch{report.textContent='Fichier incompatible. Choisissez un brouillon JSON exporté depuis un atelier Studio IA.';}
+    const text=await file.text();
+    if(ticket===revision)resume(text);
+   }catch{if(ticket===revision)report.textContent='Lecture impossible. Essayez de coller le texte du brouillon.';}
    finally{button.disabled=false;}
   });
  }else openWorkshop(params.get('id'));
@@ -270,13 +285,23 @@
   feedback.textContent='Brouillon chargé. Vérifiez vos réponses et reconstruisez votre fiche.';
  }
  if(draft)populate(draft);
- $('depthSave').addEventListener('click',()=>{
+ function serializeDraft(){
   if(!hasWork()){
    feedback.textContent='Remplissez un champ ou cochez un contrôle avant de sauvegarder.';
-   return;
+   return null;
   }
-  const data={format,product:product.id,schema,answers:inputs.map(el=>el.value),checks:boxes.map(el=>el.checked)};
-  const file=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  return JSON.stringify({format,product:product.id,schema,answers:inputs.map(el=>el.value),checks:boxes.map(el=>el.checked)},null,2);
+ }
+ $('depthCopyDraft')?.addEventListener('click',async()=>{
+  const text=serializeDraft();if(!text)return;
+  try{
+   await navigator.clipboard.writeText(text);
+   feedback.textContent='Brouillon copié. Ouvrez « Reprendre un brouillon » et collez le texte. Le presse-papiers est temporaire.';
+  }catch{feedback.textContent='Copie indisponible. Utilisez « Sauvegarder en JSON » pour conserver le brouillon.';}
+ });
+ $('depthSave').addEventListener('click',()=>{
+  const text=serializeDraft();if(!text)return;
+  const file=new Blob([text],{type:'application/json'});
   const link=make('a');
   link.href=URL.createObjectURL(file);
   link.download='brouillon-'+product.id+'.json';

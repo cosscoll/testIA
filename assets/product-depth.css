@@ -98,3 +98,10 @@
 .practice-option:focus-visible{outline:3px solid #a93c19;outline-offset:3px}
 .practice-feedback{line-height:1.55;margin:16px 0 0;color:#333d48}
 .practice-feedback:empty{margin:0}
+.resume-paste{margin:24px 0 12px;max-width:740px;padding:18px;border:1px solid #debda8;background:#fffcfa;color:#302b29;border-radius:14px}
+.resume-paste summary{cursor:pointer;font-weight:700}
+.resume-paste label{display:block;margin:20px 0 8px}
+.resume-paste textarea{width:100%;display:block;box-sizing:border-box;padding:12px;resize:vertical;min-height:110px;border:1px solid #b89680;border-radius:9px;color:#242c38;background:white;font:14px/1.5 monospace}
+.resume-paste button{margin:12px 6px 0 0}
+.resume-paste :focus-visible{outline:3px solid #a93c19;outline-offset:3px}
+#depthForm p a{text-decoration:underline;color:#8e371c}
