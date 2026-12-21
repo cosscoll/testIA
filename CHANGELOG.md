@@ -34,3 +34,9 @@ Tests Node sur DOM simulé réussis pour les 11 offres. Test Playwright fourni, 
 [9c062a6](https://github.com/cosscoll/testIA/commit/9c062a686640dd9cdcadc9b48dafa1e2aca78814) synchronisé avec GitHub. Le contrat dans docs/commerce/customer-library.cjs compose les contrôles existants. Le stockage, les identités et les paiements des essais sont fictifs. Aucun lien réel émis. Le contrôle final peut empêcher la remise d’un nouveau lien mais ne révoque pas un lien déjà remis.
 
 Dix suites Node ciblées réussies. Sur chaque offre, 17 cas de refus avant et après préparation du lien et quatre changements pendant la livraison ont été testés. Vercel READY, page compte HTTP 200, API compte volontairement fermée HTTP 503. Le contrat et son test répondent HTTP 404 sur le domaine public.
+
+## 21 décembre 2026 — Registre transactionnel local
+
+[820ec88](https://github.com/cosscoll/testIA/commit/820ec88dcd6498ba89f23deef0c6a755ef8491cc). Le test node tests/order-store.cjs utilise une base temporaire, deux connexions et des preuves de paiement fictives. Les 16 appels répétés aboutissent à une attribution et 15 doublons. Un remboursement pendant la livraison empêche la remise du lien. Un achat distinct conserve ses propres droits. Les données de test sont supprimées à la fin. Les onze suites ciblées passent sous Node 24. Le test SQLite exige node:sqlite.
+
+Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test exclus du site HTTP 404. Aucune base distante modifiée. Les clés et prestataires réels restent à raccorder.

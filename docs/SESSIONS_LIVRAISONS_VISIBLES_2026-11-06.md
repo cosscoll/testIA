@@ -157,3 +157,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Revérifier identité et droits après préparation du lien. Vérifier les refus lors des remboursements, révocations et changements de version.
 - [ ] Raccorder un fournisseur d’identité, une lecture transactionnelle des commandes et droits, le paiement canonique et le stockage privé. Remplacer la dépendance au point d’entrée de test de l’autorisation par un module serveur partagé avant tout raccordement.
 - [ ] Vérifier avec comptes de test distincts la livraison réelle, l’expiration et le traitement des liens déjà remis avant révocation. Maintenir les ventes fermées en attendant la validation produit et commerciale.
+
+## 21 décembre 2026 — LIV-11, commandes et droits en base locale
+- [x] Extraire l’autorisation dans un module commun hors production. Supprimer la dépendance au point d’entrée de test de l’API.
+- [x] Stocker commandes, lignes, événements uniques, droits et ressources dans SQLite. Lire un instantané transactionnel pour la livraison.
+- [x] Vérifier sur deux connexions la persistance, la répétition de 16 appels, l’annulation intégrale d’une transaction interrompue, la séparation des acheteurs et la révocation par commande.
+- [ ] Confirmer la règle commerciale pour les remboursements partiels avant production. En test, la commande concernée est bloquée en entier.
+- [ ] Identifier une base dédiée Studio IA et valider les fournisseurs d’identité, paiement et stockage. SQLite est un banc d’essai local.
