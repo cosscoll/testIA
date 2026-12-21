@@ -4,7 +4,7 @@
 'use strict';
 const {reconcile}=require('./payment-contract.cjs');
 const {issueDelivery}=require('./delivery-contract.cjs');
-const {authorize}=require('../../api/account.js')._test;
+const {authorize,isProduct}=require('./authorization.cjs');
 const validId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,120}$/.test(s);
 const error=(status,code)=>({status,code});
 const unavailable=()=>error(503,'service_unavailable');
@@ -42,7 +42,7 @@ function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,cl
  }
  async function list({token,product}){
   if(typeof token!=='string'||!token.trim()||token.length>8192)return error(401,'authentication_required');
-  if(!validId(product))return error(400,'invalid_product');
+  if(!isProduct(product))return error(400,'invalid_product');
   try{
    const user=await verifyIdentity(token);
    if(user?.anonymous!==false||!validId(user.subject))return error(401,'authentication_required');
@@ -52,7 +52,7 @@ function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,cl
   }catch{return unavailable();}
  }
  async function download({token,product,resourceId}){
-  if(!validId(product))return error(400,'invalid_product');
+  if(!isProduct(product))return error(400,'invalid_product');
   let first=null;
   return issueDelivery({token,resourceId,storageOrigin,signPrivate,verifyIdentity,clock,
    async findAccess(subject,id){

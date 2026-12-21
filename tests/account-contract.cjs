@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const handler=require('../api/account.js'),{authorize}=handler._test;
+const handler=require('../api/account.js'),{authorize}=require('../docs/commerce/authorization.cjs');
 (async()=>{
  const grant={userId:'A',productId:'redaction',status:'active',expiresAt:null};
  const base={product:'redaction',token:'fixture',verifyIdentity:async()=>({id:'A',anonymous:false}),findGrant:async()=>grant,now:1000};

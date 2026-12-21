@@ -34,7 +34,7 @@ async function processEvent({rawBody,signature,verifyAndRead,transaction}){
   const e=await verifyAndRead(rawBody,signature);
   if(!e||e.verified!==true||!isId(e.eventId)||!isId(e.orderId))return {code:'unverified'};
   // Must be one database transaction, including event uniqueness and grants.
-  return await transaction(e.eventId,e.orderId,order=>reconcile(order,e));
+  return await transaction(e.eventId,e.orderId,order=>reconcile(order,e),e);
  }catch{return {code:'retry_required'};}
 }
 module.exports={reconcile,processEvent};

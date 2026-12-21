@@ -37,6 +37,7 @@ const tests=[
  'tests/payment-contract.cjs',
  'tests/delivery-contract.cjs',
  'tests/customer-library.cjs',
+ 'tests/order-store.cjs',
  'tests/admin-contract.cjs'
 ];
 for(const file of tests){

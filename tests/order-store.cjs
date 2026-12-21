@@ -1,0 +1,76 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {mkdtempSync,rmSync,readFileSync}=require('node:fs');
+const {join}=require('node:path');
+const {DatabaseSync}=require('node:sqlite');
+const {openStore}=require('../docs/commerce/order-store.cjs');
+const {createLibrary}=require('../docs/commerce/customer-library.cjs');
+const dir=mkdtempSync(join(require('node:os').tmpdir(),'studio-orders-'));
+const path=join(dir,'fixture.sqlite');
+const win={};
+require('node:vm').runInNewContext(readFileSync(require.resolve('../assets/data.js'),'utf8'),{window:win});
+const ids=Array.from(win.TESTIA_PRODUCTS,p=>p.id);
+const options={path,verifyAndRead:async(e,s)=>s==='fixture'?e:null};
+let store,observer,db;
+async function run(){
+ store=openStore(options);observer=openStore(options);db=new DatabaseSync(path);
+ const order={id:'O1',customerId:'A',currency:'EUR',paymentRef:'P1',items:ids.map(productId=>({productId,amountMinor:100}))};
+ const evidence={verified:true,eventId:'E1',orderId:'O1',status:'paid',currency:'EUR',paymentRef:'P1',expectedMinor:1100,
+  receivedMinor:1100,refundedMinor:0,disputed:false,ignored:'never-persist-this'};
+ const send=(patch={},target=store)=>target.receive({...evidence,...patch},'fixture');
+ const count=table=>db.prepare('SELECT count(*) n FROM '+table).get().n;
+ assert.equal(ids.length,11);
+ assert.throws(()=>store.createOrder({...order,items:order.items.concat(order.items)}));
+ assert.throws(()=>store.createOrder({...order,items:[{productId:'bad',amountMinor:1}]}));
+ assert.equal(store.createOrder(order).totalMinor,1100);
+ assert.throws(()=>store.createOrder({...order,id:'other'}));
+ assert.equal(count('orders'),1);
+ for(const productId of ids)store.putResource({id:'guide',productId,title:'Guide',version:'v1',objectKey:'private/'+productId+'.zip',active:true});
+ assert.throws(()=>store.putResource({id:'guide',productId:'web',title:'Guide',version:'v1',objectKey:'private/../public',active:true}));
+ assert.equal(observer.readPurchase('A','web'),null);
+ assert.equal((await store.receive(evidence,'invalid')).code,'unverified');
+ assert.equal((await send({receivedMinor:10})).code,'mismatch');
+ assert.equal((await send({orderId:'missing'})).code,'retry_required');
+ assert.equal(count('events'),0);
+ db.exec("CREATE TRIGGER interrupt BEFORE INSERT ON grants WHEN NEW.productId='web' BEGIN SELECT RAISE(ABORT,'fixture');END");
+ assert.equal((await send()).code,'retry_required');
+ for(const table of ['events','grants'])assert.equal(count(table),0);
+ assert.equal(db.prepare('SELECT status FROM orders').get().status,'pending');
+ db.exec('DROP TRIGGER interrupt');
+ const results=await Promise.all(Array.from({length:16},(_,i)=>send({},i%2?store:observer)));
+ assert.equal(results.filter(r=>r.code==='grant').length,1);
+ assert.equal(results.filter(r=>r.code==='duplicate').length,15);
+ assert.equal(count('grants'),11);assert.equal(count('events'),1);
+ assert.ok(!db.prepare('SELECT evidence FROM orders').get().evidence.includes('never-persist'));
+ store.close();store=openStore(options);
+ assert.equal((await send()).code,'duplicate');
+ assert.equal((await send({orderId:'O2'})).code,'mismatch');
+ let onSign=async()=>{};
+ const library=createLibrary({verifyIdentity:async subject=>({subject,anonymous:false}),readPurchase:observer.readPurchase,
+  storageOrigin:'https://files.example.invalid',clock:()=>1000,
+  signPrivate:async meta=>{await onSign();return {...meta,expiresAt:61000,url:'https://files.example.invalid/file?fake=1'};}});
+ for(const product of ids){
+  const req={product,resourceId:'guide',token:'A'};
+  assert.equal((await library.list(req)).status,200);
+  assert.equal((await library.download(req)).status,200);
+  assert.equal((await library.download({...req,token:'B'})).status,403);
+ }
+ onSign=async()=>{assert.equal((await send({eventId:'R1',status:'refunded',refundedMinor:1100})).code,'revoke');};
+ const revoked=await library.download({product:'web',resourceId:'guide',token:'A'});
+ assert.equal(revoked.status,403);assert.equal(revoked.url,undefined);
+ assert.equal((await send({eventId:'late'})).code,'terminal');
+ for(const product of ids)assert.equal(observer.readPurchase('A',product),null);
+ for(const key of ['O2','O3']){
+  store.createOrder({...order,id:key,paymentRef:key});
+  assert.equal((await send({eventId:key,orderId:key,paymentRef:key})).code,'grant');
+ }
+ assert.equal((await send({orderId:'O2',paymentRef:'O2',eventId:'D2',status:'disputed'})).code,'revoke');
+ assert.equal(observer.readPurchase('A','web').order.id,'O3');
+ assert.equal((await send({orderId:'O3',paymentRef:'wrong',eventId:'P3',refundedMinor:1})).code,'mismatch');
+ assert.equal(observer.readPurchase('A','web').order.id,'O3');
+ assert.equal((await send({orderId:'O3',paymentRef:'O3',eventId:'P3',refundedMinor:1})).code,'revoke');
+ assert.equal(observer.readPurchase('A','web'),null);
+ assert.equal((await send({orderId:'O3',paymentRef:'O3',eventId:'late3'})).code,'terminal');
+ console.log('SQLite OK — 11 produits, 2 connexions, 16 appels, rollback, réouverture, remboursement pendant livraison et achat indépendant.');
+}
+run().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{db?.close();observer?.close();store?.close();rmSync(dir,{recursive:true,force:true});});
