@@ -48,6 +48,21 @@ async function run({id}){
  }
  confirmed=false;await load(raw);assert.equal(get('Download').disabled,false);
  confirmed=true;await load(raw);assert.equal(get('Download').disabled,true);
+ for(const key of Object.keys(els))delete els[key];
+ for(const [,key] of html.matchAll(/id="(depth\w+)"/g))els[key]=new El();
+ let url=null;
+ vm.runInNewContext(src,{window:{...window,history:{replaceState(a,b,u){url=u;}}},document,location:{search:'?reprise=1'},URLSearchParams,Blob});
+ const upload=async content=>{get('Pick').files=[new Blob([content])];await get('Pick').events.change();};
+ for(const invalid of ['null','{','a'.repeat(65537),JSON.stringify({...data,product:'__proto__'}),JSON.stringify({...data,answers:[3]}),JSON.stringify({...data,schema:'old'})]){
+  await upload(invalid);assert.equal(url,null);assert.equal(get('Content').hidden,true);assert.equal(get('Choose').disabled,false);
+ }
+ await upload(raw);
+ assert.equal(url,'./atelier-produit.html?id='+id);
+ assert.equal(get('Content').hidden,false);assert.equal(get('Resume').hidden,true);
+ assert.equal(get('Field0').value,'Été '+id);assert.equal(get('Field0').focused,true);
+ assert.ok(get('Checks').querySelectorAll('input')[0].checked);
+ get('Form').events.submit({preventDefault(){}});
+ assert.ok(get('Output').value.includes('Été '+id));
 }
 assert.equal(window.TESTIA_PRODUCTS.length,11);
 Promise.all(window.TESTIA_PRODUCTS.map(run)).then(()=>console.log('11 ateliers OK'));

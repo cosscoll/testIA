@@ -6,7 +6,37 @@
  const deep=window.TESTIA_DEEP||{};
  const families=window.TESTIA_TYPES||{};
  const depths=window.STUDIO_PRODUCT_DEPTH||{};
- const id=new URLSearchParams(location.search).get('id');
+ const params=new URLSearchParams(location.search);
+ const format='studio-ia/atelier/1';
+ const signature=info=>JSON.stringify([info.sample.fields.map(field=>field.label),info.criteria]);
+ function valid(data,info){
+  return data?.format===format&&data.schema===signature(info)&&
+   Array.isArray(data.answers)&&data.answers.length===info.sample.fields.length&&
+   data.answers.every(v=>typeof v==='string'&&v.length<=450)&&
+   Array.isArray(data.checks)&&data.checks.length===info.criteria.length&&
+   data.checks.every(v=>typeof v==='boolean');
+ }
+ if(params.get('reprise')==='1'&&!params.has('id')){
+  const intro=$('depthResume'),content=$('depthContent'),pick=$('depthPick'),button=$('depthChoose'),report=$('depthReadStatus');
+  intro.hidden=false;content.hidden=true;document.title='Reprendre un brouillon — Studio IA';
+  button.addEventListener('click',()=>pick.click());
+  pick.addEventListener('change',async()=>{
+   const file=pick.files[0];pick.value='';
+   if(!file||button.disabled)return;
+   button.disabled=true;
+   try{
+    if(file.size>65536){report.textContent='Fichier trop volumineux (64 Kio maximum).';return;}
+    const data=JSON.parse(await file.text());
+    if(!catalog.some(p=>p.id===data?.product)||!valid(data,depths[data.product]))throw Error();
+    openWorkshop(data.product,data);
+    intro.hidden=true;content.hidden=false;
+    try{window.history.replaceState(null,'','./atelier-produit.html?id='+encodeURIComponent(data.product));}catch{}
+    $('depthField0').focus();
+   }catch{report.textContent='Fichier incompatible. Choisissez un brouillon JSON exporté depuis un atelier Studio IA.';}
+   finally{button.disabled=false;}
+  });
+ }else openWorkshop(params.get('id'));
+ function openWorkshop(id,draft){
  const product=catalog.find(p=>p.id===id);
  const info=Object.prototype.hasOwnProperty.call(depths,id)?depths[id]:null;
  const make=(tag,cls,text)=>{
@@ -164,8 +194,14 @@
  const hasWork=()=>inputs.some(el=>el.value!=='')||boxes.some(el=>el.checked);
  const allowReplace=action=>!hasWork()||window.confirm(action+' remplacera vos réponses et vos contrôles. Continuer ?');
  const picker=$('depthFile'),restore=$('depthRestore'),feedback=$('depthDraftStatus');
- const schema=JSON.stringify([info.sample.fields.map(field=>field.label),info.criteria]);
- const format='studio-ia/atelier/1';
+ const schema=signature(info);
+ function populate(data){
+  inputs.forEach((el,i)=>{el.value=data.answers[i];});
+  boxes.forEach((el,i)=>{el.checked=data.checks[i];});
+  count();updateProgress();invalidate();status.textContent='';
+  feedback.textContent='Brouillon chargé. Vérifiez vos réponses et reconstruisez votre fiche.';
+ }
+ if(draft)populate(draft);
  $('depthSave').addEventListener('click',()=>{
   if(!hasWork()){
    feedback.textContent='Remplissez un champ ou cochez un contrôle avant de sauvegarder.';
@@ -194,17 +230,11 @@
     feedback.textContent='Ce fichier appartient à un autre atelier. Ouvrez l’atelier d’origine.';
     return;
    }
-   if(data.schema!==schema||!Array.isArray(data.answers)||data.answers.length!==inputs.length||
-     !data.answers.every((v,i)=>typeof v==='string'&&v.length<=inputs[i].maxLength)||
-     !Array.isArray(data.checks)||data.checks.length!==boxes.length||
-     !data.checks.every(v=>typeof v==='boolean'))throw new Error();
+   if(!valid(data,info))throw new Error();
    if(!allowReplace('La reprise du brouillon')){
     feedback.textContent='Reprise annulée. Vos saisies sont conservées.';return;
    }
-   inputs.forEach((el,i)=>{el.value=data.answers[i];});
-   boxes.forEach((el,i)=>{el.checked=data.checks[i];});
-   count();updateProgress();invalidate();status.textContent='';
-   feedback.textContent='Brouillon chargé. Vérifiez vos réponses et reconstruisez votre fiche.';
+   populate(data);
   }catch{
    feedback.textContent='Fichier illisible ou incompatible. Choisissez un brouillon JSON de cet atelier.';
   }finally{restore.disabled=false;}
@@ -243,4 +273,5 @@
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   status.textContent='Export local lancé. Aucun fichier n’est enregistré sur le site.';
  });
+ }
 })();

@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="./assets/unifie.css">
 <link rel="stylesheet" href="./assets/unified-advisor.css">
 <link rel="stylesheet" href="./assets/charte-control-03.css">
-<link rel="stylesheet" href="./assets/product-depth.css?v=20261217d">
+<link rel="stylesheet" href="./assets/product-depth.css?v=20261221">
 <script defer src="./assets/data.js"></script>
 <script defer src="./assets/site.js"></script>
 <script defer src="./assets/product-depth-data.js"></script>
-<script defer src="./assets/product-depth.js?v=20261217d"></script>
+<script defer src="./assets/product-depth.js?v=20261221"></script>
 <script defer src="./assets/unified-advisor.js"></script>
 </head>
 <body class="obscure-pop depth-page">
@@ -34,9 +34,23 @@
  </nav>
 </header>
 <main id="contenu">
+ <section id="depthResume" class="depth-intro" hidden aria-labelledby="depthResumeTitle">
+  <div class="depth-frame">
+   <h1 id="depthResumeTitle">Reprendre un brouillon</h1>
+   <p class="depth-lead">Sélectionnez le fichier JSON sauvegardé depuis un atelier. Vos réponses et contrôles seront restaurés sur cette page, sans envoi au serveur.</p>
+   <div class="depth-hero-actions">
+    <button class="depth-primary" id="depthChoose" type="button">Choisir mon fichier JSON</button>
+    <input id="depthPick" type="file" accept=".json,application/json" hidden aria-label="Brouillon à reprendre">
+    <a class="depth-secondary" href="./compte.html">Mes ateliers</a>
+   </div>
+   <p class="depth-live" role="status" id="depthReadStatus">Fichier de 64 Kio maximum. Les fichiers de sélection s’ouvrent dans « Ma sélection ».</p>
+   <a class="depth-secondary" href="./selection.html">Ma sélection</a>
+  </div>
+ </section>
+ <div id="depthContent">
  <section class="depth-intro" aria-labelledby="depthTitle">
   <div class="depth-frame">
-   <nav class="depth-breadcrumb" aria-label="Fil d'Ariane"><a href="./catalogue.html">LES PRODUITS</a><span>/</span><span>ATELIER D'ESSAI</span></nav>
+   <nav class="depth-breadcrumb" aria-label="Fil d'Ariane"><a href="./catalogue.html">LES PRODUITS</a><span>/</span><a href="./compte.html">MES ATELIERS</a><span>/</span><span>ATELIER D'ESSAI</span></nav>
    <span class="depth-eyebrow" id="depthFamily">COLLECTIONS / APERÇU</span>
    <h1 id="depthTitle">Un exercice concret.<br>À essayer librement.</h1>
    <p class="depth-lead" id="depthFocus">Choisissez une offre pour accéder à un atelier d'essai.</p>
@@ -131,6 +145,7 @@
    </div>
   </div>
  </section>
+ </div>
 </main>
 <footer class="site-footer">
  <a class="global-logo" href="./index.html">studio<b>/</b>IA</a>

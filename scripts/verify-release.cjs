@@ -32,6 +32,7 @@ const tests=[
  'tests/advisor-contact.cjs',
  'tests/account-contract.cjs',
  'tests/account-status-ui.cjs',
+ 'tests/account-local.cjs',
  'tests/selection-contract.cjs',
  'tests/payment-contract.cjs',
  'tests/delivery-contract.cjs',
