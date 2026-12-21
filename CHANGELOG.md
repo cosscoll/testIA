@@ -48,3 +48,7 @@ Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test e
 ## 21 décembre 2026 — Reprise par copier-coller
 
 [0c1a9ed](https://github.com/cosscoll/testIA/commit/0c1a9ed3faf74dc4826d961fc81955c62517e248) déployé. Le JSON copié est identique au fichier exporté. La copie nécessite une action explicite et le navigateur peut la refuser. Le téléchargement reste disponible. Les 22 reprises simulées, par fichier et par texte, passent sur les 11 ateliers. Aucun stockage automatique ajouté.
+
+## 21 décembre 2026 — Projets guidés et contrôle des brouillons
+
+[f719fd2](https://github.com/cosscoll/testIA/commit/f719fd2c64e10938e9e773276f9d20b5c78c06b5) déployé. Les quatre projets proposent 16 consignes au total, reprises dans le bilan. « Reprendre ici » donne priorité à une étape bloquée une fois le projet nommé. Les 13 suites ciblées passent. Sur le site public sous Chrome, le projet Agents a ciblé les trois champs attendus et les 11 ateliers ont restauré la bonne offre avec cinq champs remplis par copier-coller natif. Le sélecteur de fichier et le téléphone physique restent à vérifier.

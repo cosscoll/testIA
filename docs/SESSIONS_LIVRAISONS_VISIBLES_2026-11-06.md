@@ -174,4 +174,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 ## 21 décembre 2026 — Reprise par texte
 - [x] Proposer une copie JSON volontaire et une reprise par collage pour les 11 ateliers. Limiter le texte à 64 Kio et ignorer la fin d’une lecture de fichier après une nouvelle saisie.
 - [x] Vérifier les deux chemins de reprise en DOM simulé et les trois fichiers web en production.
-- [ ] Confirmer le parcours de collage en navigateur et poursuivre le contrôle du sélecteur de fichiers.
+- [x] Confirmer le collage sous Chrome en production. Les 11 exemples fictifs rouvrent la bonne offre avec cinq champs remplis.
+
+## 21 décembre 2026 — Projets pratiques IAgile
+- [x] Ajouter quatre consignes par formation et les intégrer au bilan exporté.
+- [x] Guider la reprise vers le nom, les blocages, les éléments manquants, la relecture ou l’export.
+- [x] Vérifier les 13 suites ciblées et la concordance des trois fichiers web en production. Sous Chrome, le projet Agents cible le nom puis le premier travail et donne priorité au blocage de la deuxième étape.
+- [ ] Vérifier sur téléphone physique la navigation et la reprise.
