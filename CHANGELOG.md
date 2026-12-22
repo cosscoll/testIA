@@ -52,3 +52,7 @@ Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test e
 ## 21 décembre 2026 — Projets guidés et contrôle des brouillons
 
 [f719fd2](https://github.com/cosscoll/testIA/commit/f719fd2c64e10938e9e773276f9d20b5c78c06b5) déployé. Les quatre projets proposent 16 consignes au total, reprises dans le bilan. « Reprendre ici » donne priorité à une étape bloquée une fois le projet nommé. Les 13 suites ciblées passent. Sur le site public sous Chrome, le projet Agents a ciblé les trois champs attendus et les 11 ateliers ont restauré la bonne offre avec cinq champs remplis par copier-coller natif. Le sélecteur de fichier et le téléphone physique restent à vérifier.
+
+## 22 décembre 2026 — Relecture des onze ateliers
+
+[6e15862](https://github.com/cosscoll/testIA/commit/6e15862cb3418d3e58b4dba3335607111131bc6d) déployé. Le bouton de navigation permet de relire les réponses complètes ou de rejoindre le premier champ vide. La saisie passe à 16 px sur petit écran. Les 13 suites Node et 66 imports dans Chromium local passent avec animations réduites. Six essais supplémentaires passent avec les animations normales sur la première offre. Le test Playwright utilise les fichiers téléchargés et deux largeurs mobiles émulées. Le contrôle en production porte sur les fichiers HTML, CSS et JavaScript. Le téléphone physique reste à tester.

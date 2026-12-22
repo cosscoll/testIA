@@ -1,5 +1,5 @@
 # Studio IA — sessions longues avec livraison visible sur le site
-Mise à jour : 6 novembre 2026
+Mise à jour : 22 décembre 2026
 Source de vérité : https://github.com/cosscoll/testIA/issues/9
 
 ## Règle de livraison
@@ -135,20 +135,20 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Proposer une version compacte des 11 fiches, activée à la demande, en cas de panne WebGL, de préférence de mouvement réduit ou après huit secondes sans moteur.
 - [x] Vérifier dans Chrome les 11 fiches compactes et leurs destinations. Générer les 11 fiches d’essai au clavier et contrôler la disponibilité du bouton TXT.
 - [x] Télécharger TXT et JSON et reconstruire la fiche Conciergerie après réimportation.
-- [ ] Examiner le déplacement du focus après chargement d’un exemple. Tester la reprise des neuf autres brouillons et les téléphones physiques.
+- [x] Conserver le focus au clic sur l’exemple et proposer une relecture explicite. Le clavier permet de rejoindre le premier champ.
 
 ## 17 décembre 2026 — LIV-01, saisie et génération
 
 - [x] Conserver la position de lecture après un clic sur l’exemple et préserver le raccourci vers le premier champ au clavier.
 - [x] Afficher la progression des cinq réponses, accéder au premier champ vide et signaler les fiches partielles sans bloquer leur export.
 - [x] Chrome en production, onze parcours successifs à la souris. Chaque compteur passe de 0 à 5, le document est généré et le bouton TXT devient actif. Avertissement de fiche partielle et focus vérifiés sur Conciergerie.
-- [ ] Reprendre les neuf essais JSON restants dans un navigateur. Le test Visuels a dépassé le délai de la session distante. Les tests Node des onze reprises passent en simulation.
+- [x] Vérifier la réimportation JSON des onze offres dans Chromium local.
 
 ## 21 décembre 2026 — Espace local
 - [x] Accéder depuis la sélection aux favoris du navigateur, aux fiches légères et aux ateliers, sans authentification.
 - [x] Reprendre un fichier JSON sans connaître l’offre. Valider sa structure et restaurer les réponses et contrôles sans les transmettre au serveur.
 - [x] Vérifier les onze parcours avec DOM simulé et les six fichiers publics sur Vercel.
-- [ ] Vérifier le nouveau sélecteur de fichiers en navigateur et sur téléphone. Les essais historiques de reprise restent à terminer.
+- [x] Vérifier le sélecteur de fichiers dans Chromium à trois largeurs. Le téléphone physique reste à tester.
 - [ ] LIV-11 — intégrer et vérifier la chaîne commande, autorisation et livraison avant ouverture.
 
 ## 21 décembre 2026 — LIV-11, bibliothèque privée hors production
@@ -169,7 +169,7 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Proposer un exercice à trois choix avec corrigé par atelier, indépendant des quatre contrôles déclaratifs.
 - [x] Inclure le cas et son corrigé dans la fiche texte et réinitialiser les contrôles si le brief est modifié.
 - [x] Vérifier sous Chrome en production les 33 choix et le retour explicatif des onze ateliers. Vérifier la remise à zéro sur IA au quotidien.
-- [ ] Terminer la reprise réelle du fichier JSON depuis le sélecteur. La session Chrome a été interrompue à cette étape. Les onze parcours simulés réussissent.
+- [x] Réimporter les fichiers téléchargés depuis la page de reprise et depuis chaque atelier dans Chromium local.
 
 ## 21 décembre 2026 — Reprise par texte
 - [x] Proposer une copie JSON volontaire et une reprise par collage pour les 11 ateliers. Limiter le texte à 64 Kio et ignorer la fin d’une lecture de fichier après une nouvelle saisie.
@@ -181,3 +181,9 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Guider la reprise vers le nom, les blocages, les éléments manquants, la relecture ou l’export.
 - [x] Vérifier les 13 suites ciblées et la concordance des trois fichiers web en production. Sous Chrome, le projet Agents cible le nom puis le premier travail et donne priorité au blocage de la deuxième étape.
 - [ ] Vérifier sur téléphone physique la navigation et la reprise.
+
+## 22 décembre 2026 — Relecture et import de fichiers
+- [x] Proposer « Relire mes réponses » lorsque les cinq champs sont remplis et cibler le premier champ vide sinon.
+- [x] Vérifier la restitution des réponses et du premier contrôle coché pour les onze offres via deux sélecteurs à 320, 390 et 1366 px. Tester aussi le refus d’un fichier incomplet et d’un fichier de plus de 64 Kio.
+- [x] Comparer les trois fichiers web servis en production avec la version testée.
+- [ ] Confirmer sur téléphone physique la sélection de fichiers, la visibilité du clavier et la relecture.
