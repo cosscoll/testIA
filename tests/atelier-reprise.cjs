@@ -39,9 +39,9 @@ async function run({id},pasteMode){
  get('Field0').focused=false;
  get('Example').events.click({detail:1});assert.ok(get('Field0').value);
  assert.equal(get('Field0').focused,false);
- assert.equal(get('Next').disabled,true);
+ assert.equal(get('Next').textContent,'Relire mes réponses');
  get('Field0').value='  ';get('Fields').events.input();
- assert.equal(get('Next').disabled,false);
+ assert.equal(get('Next').textContent,'Premier champ vide');
  get('Form').events.submit({preventDefault(){}});
  assert.match(get('Message').textContent,/version partielle/);
  get('Fields').events.input();
@@ -54,7 +54,7 @@ async function run({id},pasteMode){
  let cancelled=false;
  get('Form').events.reset({preventDefault(){cancelled=true}});assert.ok(cancelled&&box.checked);
  confirmed=true;get('Form').events.reset({});get('Field0').value='';assert.ok(!box.checked);
- await load(raw);assert.equal(get('Next').disabled,true);assert.ok(box.checked);assert.equal(get('Field0').value,'Été '+id);
+ await load(raw);assert.equal(get('Next').textContent,'Relire mes réponses');assert.ok(box.checked);assert.equal(get('Field0').value,'Été '+id);
  get('Form').events.submit({preventDefault(){}});get('Download').click();
  assert.ok((await blob.text()).includes('Été '+id));
  for(const bad of ['{','a'.repeat(65537),...[{product:'invalid'},{checks:data.checks.map(()=>1)},{answers:data.answers.map(()=>'a'.repeat(451))},{schema:''}].map(obj=>JSON.stringify({...data,...obj}))]){

@@ -270,9 +270,13 @@
  function updateProgress(){
   const n=missing().length;
   if(progress)progress.textContent=(inputs.length-n)+' / '+inputs.length+' champs remplis';
-  if(next)next.disabled=n===0;
+  if(next)next.textContent=n?'Premier champ vide':'Relire mes réponses';
  }
- next?.addEventListener('click',()=>missing()[0]?.focus());
+ next?.addEventListener('click',()=>{
+  const target=missing()[0]||inputs[0];
+  target.focus();
+  target.scrollIntoView?.({block:'center',behavior:'instant'});
+ });
  updateProgress();
  const hasWork=()=>inputs.some(el=>el.value!=='')||boxes.some(el=>el.checked);
  const allowReplace=action=>!hasWork()||window.confirm(action+' remplacera vos réponses et vos contrôles. Continuer ?');

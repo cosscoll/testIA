@@ -105,3 +105,8 @@
 .resume-paste button{margin:12px 6px 0 0}
 .resume-paste :focus-visible{outline:3px solid #a93c19;outline-offset:3px}
 #depthForm p a{text-decoration:underline;color:#8e371c}
+@media(max-width: 760px){
+ .depth-page .depth-field textarea,.depth-page .depth-output-panel textarea,.depth-page .resume-paste textarea{font-size:16px}
+ .depth-progress .depth-secondary{width:100%}
+}
+#depthNext:hover{transform:none}
