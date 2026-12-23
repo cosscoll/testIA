@@ -20,7 +20,7 @@ La bulle s’affiche sur **33 pages HTML**. L’accueil comporte aussi un bouton
 ## Réponses réellement générées
 L’API utilise le modèle `reflection/beam-free`, sans réponse préenregistrée ni bascule automatique sur un autre modèle. Le prompt serveur contient les limites commerciales réelles, distingue les trois produits et demande au modèle de poser une question si le besoin est trop vague. Le modèle ne passe aucune commande et ne consulte aucun compte client.
 
-**Protection stricte contre les dépenses de modèle :** avant chaque GET de santé et chaque POST de génération, le serveur interroge le catalogue public de modèles Vercel. La requête de génération n’est lancée **que si le prix d’entrée et de sortie annoncé est exactement zéro**. Si le modèle ou la vérification est indisponible, l’API répond `503 free_model_unavailable` et ne contacte pas le service de génération. Aucun fallback payant. Cette vérification est volontairement restrictive ; elle peut bloquer les réponses lorsque la liste des modèles est inaccessible ou mal formatée.
+**Protection stricte contre les dépenses de modèle :** au contrôle de santé (cache de 30 secondes) et avant chaque POST de génération, le serveur interroge le catalogue public de modèles Vercel. La requête de génération n’est lancée **que si le prix d’entrée et de sortie annoncé est exactement zéro**. Si le modèle ou la vérification est indisponible, le POST répond `503 free_model_unavailable` et ne contacte pas le service de génération. Aucun fallback payant. Cette vérification est volontairement restrictive ; elle peut bloquer les réponses lorsque la liste des modèles est inaccessible ou mal formatée.
 
 ## Confidentialité et limites
 - Aucune clé API dans le navigateur, GitHub ou les pages publiques.
@@ -46,3 +46,9 @@ L’API utilise le modèle `reflection/beam-free`, sans réponse préenregistré
 - « Je cherche à préparer des posts pour mes réseaux sociaux. » → banque Rédaction et outil gratuit.
 - « Je veux automatiser mon travail mais je ne sais pas par où commencer. » → question de clarification ou comparaison banque Automatisation / formation Automatiser une tâche.
 - « Je peux acheter maintenant ? » → non ; offres en préparation, sans achat actif.
+
+## 23 décembre 2026 — Diagnostic et orientation locale
+
+GET /api/chat répond HTTP 200 même si ready est faux. Sans authentification configurée, reason vaut not_configured. Si le contrôle échoue, reason reste free_model_unavailable et diagnostic précise model_missing (identifiant absent), registry_invalid (liste vide ou invalide), registry_unavailable (erreur de lecture ou réseau) ou pricing_unverified (tarif manquant, variable, non nul, ambigu ou inconnu). En cas de succès, diagnostic vaut null. Le POST vérifie à nouveau les tarifs, y compris les frais par requête et les paliers, sans utiliser le cache.
+
+Le panneau propose une liste locale issue de TESTIA_PRODUCTS avec un descriptif et un lien direct vers l’atelier. Cette navigation fonctionne avant consentement et après indisponibilité du modèle. La liste ne génère ni conversation ni réponse fictive. La référence exclusive reflection/beam-free est absente du registre consulté le 23 décembre. La référence reflection/beam a un tarif non nul.

@@ -56,3 +56,9 @@ Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test e
 ## 22 décembre 2026 — Relecture des onze ateliers
 
 [6e15862](https://github.com/cosscoll/testIA/commit/6e15862cb3418d3e58b4dba3335607111131bc6d) déployé. Le bouton de navigation permet de relire les réponses complètes ou de rejoindre le premier champ vide. La saisie passe à 16 px sur petit écran. Les 13 suites Node et 66 imports dans Chromium local passent avec animations réduites. Six essais supplémentaires passent avec les animations normales sur la première offre. Le test Playwright utilise les fichiers téléchargés et deux largeurs mobiles émulées. Le contrôle en production porte sur les fichiers HTML, CSS et JavaScript. Le téléphone physique reste à tester.
+
+## 23 décembre 2026 — Accès aux ateliers depuis le conseiller
+
+[bdfdf50](https://github.com/cosscoll/testIA/commit/bdfdf5083cd31ee35b38a420cc8a66b12a49a860) déployé. Le panneau de Yahya permet de choisir un atelier par famille et d’en lire le descriptif sans contacter l’IA. En cas de refus du modèle pendant un envoi, le texte est conservé et la vérification peut être relancée.
+
+Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement avec API simulée, Chromium a vérifié les onze liens à 320, 390, 844 et 1 366 px, sans appel au conseiller avant consentement. Les deux fichiers JS et CSS servis correspondent au commit. En production, GET /api/chat confirme model_missing. La génération reste indisponible. Aucun envoi de prompt réel ni changement de modèle.
