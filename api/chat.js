@@ -92,34 +92,42 @@ function respond(res,status,body,origin){
   return res.end(status===204?'':JSON.stringify(body));
 }
 // Budget fail-closed : si le modèle n'est pas annoncé à 0 €/token, ne lancer AUCUNE génération.
-async function freeModelStillFree(){
+async function modelDiagnostic(){
   const response=await fetch(GATEWAY+'/models',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6000),cache:'no-store'});
-  if(!response.ok)return false;
+  if(!response.ok)return 'registry_unavailable';
   const json=await response.json();
-  const m=Array.isArray(json?.data)?json.data.find(p=>p.id===MODEL):null;
-  if(!m||!m.pricing)return false;
+  if(!Array.isArray(json?.data)||!json.data.length)return 'registry_invalid';
+  const matches=json.data.filter(p=>p?.id===MODEL);
+  if(!matches.length)return 'model_missing';
+  if(matches.length!==1||!matches[0].pricing)return 'pricing_unverified';
+  const m=matches[0];
   const v=m.pricing;
   // Number(false), Number('') et Number([]) valent zéro : ne jamais accepter ces valeurs.
   const zero=x=>typeof x==='number'?Number.isFinite(x)&&x===0:typeof x==='string'&&/^0(?:\.0+)?(?:e[+-]?\d+)?$/i.test(x.trim());
-  if(!['input','output'].every(k=>zero(v[k])))return false;
-  for(const k of ['input_tiers','output_tiers']){
-    if(v[k]!==undefined&&(!Array.isArray(v[k])||!v[k].every(p=>p&&zero(p.cost))))return false;
+  if(!['input','output'].every(k=>zero(v[k])))return 'pricing_unverified';
+  for(const [key,value] of Object.entries(v)){
+    if(key.endsWith('_tiers')){
+      if(!Array.isArray(value)||!value.every(p=>p&&zero(p.cost)))return 'pricing_unverified';
+    }else if(key==='varies_by_provider'){
+      if(value!==false)return 'pricing_unverified';
+    }else if(!zero(value))return 'pricing_unverified';
   }
-  return true;
+  return null;
 }
+async function freeModelStillFree(){return (await modelDiagnostic())===null;}
 // Les simples contrôles d'état sont regroupés pour éviter de solliciter le fournisseur
 // à chaque ouverture du panneau. Cette mémoire n'est jamais utilisée pour les POST :
 // leur barrière de coût refait TOUJOURS une vérification de tarif en direct.
-const healthCache={checkedAt:0,ready:false,pending:null};
+const healthCache={checkedAt:0,diagnostic:null,pending:null};
 async function cachedFreeModelStatus(){
-  if(healthCache.checkedAt&&Date.now()-healthCache.checkedAt<30_000)return healthCache.ready;
+  if(healthCache.checkedAt&&Date.now()-healthCache.checkedAt<30_000)return healthCache.diagnostic;
   if(healthCache.pending)return healthCache.pending;
   healthCache.pending=(async()=>{
-    let ready=false;
-    try{ready=await freeModelStillFree()}catch{}
-    healthCache.ready=ready;
+    let diagnostic='registry_unavailable';
+    try{diagnostic=await modelDiagnostic()}catch{}
+    healthCache.diagnostic=diagnostic;
     healthCache.checkedAt=Date.now();
-    return ready;
+    return diagnostic;
   })().finally(()=>{healthCache.pending=null;});
   return healthCache.pending;
 }
@@ -136,8 +144,9 @@ async function handler(req,res){
     // Ne jamais contacter l'AI Gateway si l'authentification n'est pas configurée.
     // La disponibilité reste vérifiée de nouveau côté serveur avant chaque génération POST.
     if(!credential)return respond(res,200,{ready:false,reason:'not_configured',modelKind:'generative',families:3,offers:11,historyStored:false,freeModelOnly:true});
-    const free=await cachedFreeModelStatus();
-    return respond(res,200,{ready:free,reason:free?null:'free_model_unavailable',modelKind:'generative',families:3,offers:11,historyStored:false,freeModelOnly:true});
+    const diagnostic=await cachedFreeModelStatus();
+    const free=diagnostic===null;
+    return respond(res,200,{ready:free,diagnostic,reason:free?null:'free_model_unavailable',modelKind:'generative',families:3,offers:11,historyStored:false,freeModelOnly:true});
   }
   if(req.method!=='POST')return respond(res,405,{error:'method_not_allowed'});
   if(!corsAllowed(req))return respond(res,403,{error:'origin_denied'});

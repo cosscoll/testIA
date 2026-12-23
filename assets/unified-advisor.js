@@ -21,7 +21,8 @@
   '<div class="product-guide-header"><div><strong>Yahya — Assistant IA</strong><span id="productGuideStatus" role="status">Packs · Banques d’outils · Formations</span></div>',
   '<div class="product-guide-header-actions"><button type="button" id="productGuideReset" aria-label="Recommencer la conversation" title="Recommencer">↺</button>',
   '<button type="button" id="productGuideClose" aria-label="Fermer le guide" title="Fermer">×</button></div></div>',
-  '<div class="product-guide-alternative" id="productGuideAlternative" hidden><p>Le modèle IA gratuit n’est pas disponible pour le moment. Aucune réponse simulée ou payante ne sera utilisée.</p><div><a href="'+new URL('guide.html',siteRoot).href+'">Trouver une offre sans IA ↗</a><a href="'+new URL('catalogue.html',siteRoot).href+'">Parcourir les 11 offres ↗</a><button type="button" id="productGuideRecheck">Réessayer la vérification</button></div></div>',
+  '<div class="product-guide-local-picker" id="productGuidePicker"><label for="productGuideOffer">Essayer un atelier sans IA</label><select id="productGuideOffer"><option value="">Choisir parmi les 11 ateliers</option></select><p id="productGuideSummary" aria-live="polite"></p><a id="productGuideTrial" hidden>Ouvrir l’atelier gratuit →</a></div>',
+  '<div class="product-guide-alternative" id="productGuideAlternative" hidden><button type="button" id="productGuideRecheck">Vérifier à nouveau</button></div>',
   '<div class="product-guide-messages" id="productGuideMessages" role="log" aria-live="polite" aria-relevant="additions"></div>',
   '<div class="product-guide-choices" id="productGuideChoices" role="group" aria-label="Exemples de projets"></div>',
   '<form class="product-guide-form" id="productGuideForm" autocomplete="off">',
@@ -73,8 +74,29 @@
   const a=make('a',null,'Voir cette offre →');a.href=p.href;el.appendChild(a);
   const trial=make('a',null,'Essayer l’atelier gratuit →');trial.href=p.workshop;el.appendChild(trial);messages.appendChild(el);
  };
+ const picker=$('productGuidePicker'),offer=$('productGuideOffer'),trial=$('productGuideTrial'),summary=$('productGuideSummary');
+ for(const [type,title] of [['procedures','Procédures'],['outils','Outils'],['formations','Formations']]){
+  const group=make('optgroup');group.label=title;
+  for(const [id,p] of Object.entries(PRODUCTS)){
+   if(p.type!==type)continue;
+   const option=make('option',null,p.title);option.value=id;group.appendChild(option);
+  }
+  if(group.children.length)offer.appendChild(group);
+ }
+ const selectTrial=()=>{
+  const p=Object.hasOwn(PRODUCTS,offer.value)?PRODUCTS[offer.value]:null;
+  summary.textContent=p?.description||'';
+  trial.hidden=!p;
+  if(p)trial.href=p.workshop;
+  else trial.removeAttribute?.('href');
+ };
+ offer.addEventListener('change',selectTrial);
  const syncControls=()=>{
   const disabled=pending||!canSend||!consent.checked;
+  picker.hidden=canSend||!catalogue.length;
+  choices.hidden=!canSend;
+  form.hidden=!canSend&&!input.value;
+  messages.hidden=!canSend&&!history.length&&messages.children.length<=1;
   send.disabled=disabled;input.disabled=disabled;
   choices.querySelectorAll('button').forEach(x=>x.disabled=disabled);
   alternative.hidden=!consent.checked||canSend||!healthChecked;
@@ -101,7 +123,7 @@
    const data=await r.json();
    if(health!==request||!consent.checked||panel.hidden)return;
    canSend=Boolean(r.ok&&data?.ready===true&&data?.freeModelOnly===true);
-   setStatus(canSend?'IA générative gratuite disponible':data?.reason==='free_model_unavailable'?'Modèle gratuit indisponible actuellement':'Conseiller IA non configuré actuellement');
+   setStatus(!canSend&&data?.diagnostic==='model_missing'?'Modèle gratuit absent du catalogue IA':canSend?'IA générative gratuite disponible':data?.reason==='free_model_unavailable'?'Modèle gratuit indisponible actuellement':'Conseiller IA non configuré actuellement');
   }catch{if(health===request)setStatus('Connexion au conseiller IA indisponible');}
   finally{
    clearTimeout(timer);
@@ -110,7 +132,7 @@
  };
  const start=()=>{
   cancelMessage();
-  history=[];messages.replaceChildren();
+  history=[];messages.replaceChildren();offer.value='';selectTrial();
   setBusy(false);
   bubble('Bonjour, je suis Yahya. Je peux vous aider à choisir entre un pack de procédures, une banque d’outils IA ou une formation. Quel est votre objectif ?','bot');
   showPresets();syncControls();
@@ -138,6 +160,7 @@
    if(!response.ok||!data||typeof data.reply!=='string'||!data.reply.trim()){
     const code=data?.error||'';
     if(response.status===429)throw new Error('Le modèle reçoit trop de demandes. Réessayez plus tard.');
+    if(code==='free_model_unavailable'||code==='not_configured'){canSend=false;healthChecked=true;}
     if(code==='not_configured')throw new Error('Le fournisseur d’IA n’est pas encore configuré.');
     if(code==='not_activated')throw new Error('Le conseiller IA attend l’activation du fournisseur.');
     if(code==='free_model_unavailable')throw new Error('Le modèle gratuit est indisponible. Aucune alternative payante ne sera utilisée.');
@@ -163,13 +186,13 @@
  const open=value=>{
   if(!value){cancelMessage();cancelHealth();setStatus('Conversation interrompue. Réouvrez pour reprendre.');}
   panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));
-  if(value){if(consent.checked){getAvailable();if(canSend)input.focus();else close.focus();}else{setStatus('Accord requis avant de contacter le fournisseur');consent.focus();}}else toggle.focus();
+  if(value){if(consent.checked){getAvailable();if(canSend)input.focus();else close.focus();}else{setStatus('Ateliers accessibles sans envoi de message');if(picker.hidden)consent.focus();else offer.focus();}}else toggle.focus();
  };
  start();
  toggle.addEventListener('click',()=>open(panel.hidden));
  close.addEventListener('click',()=>open(false));
- reset.addEventListener('click',()=>{start();input.value='';if(canSend)input.focus();else consent.focus();setStatus('Nouvelle conversation');});
- consent.addEventListener('change',()=>{if(!consent.checked){cancelHealth();start();input.value='';setStatus('Accord retiré : conversation effacée de cette page.');}else{setStatus('Accord donné. Vérification du modèle gratuit.');getAvailable(true);}});
+ reset.addEventListener('click',()=>{input.value='';start();if(canSend)input.focus();else consent.focus();setStatus('Nouvelle conversation');});
+ consent.addEventListener('change',()=>{if(!consent.checked){cancelHealth();input.value='';start();setStatus('Accord retiré : conversation effacée de cette page.');}else{setStatus('Accord donné. Vérification du modèle gratuit.');getAvailable(true);}});
  recheck.addEventListener('click',()=>getAvailable(true));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();open(false);}});
  document.querySelectorAll('[data-open-product-guide]').forEach(button=>button.addEventListener('click',()=>open(true)));

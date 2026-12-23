@@ -69,3 +69,18 @@
 
 /* Petit écran horizontal : conserver l'information de confidentialité et les contrôles. */
 .product-guide-panel{min-height:0;max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain}.product-guide-messages{min-height:72px}.product-guide-local{flex:none;margin:6px 14px 0;font-size:12px}.product-guide-local a{color:inherit;text-decoration:underline;text-underline-offset:3px}.product-guide-privacy{display:block!important;flex:none}.product-guide-consent{flex:none;font-size:12px!important}.product-guide-consent input{width:20px;height:20px}.product-guide-header-actions button{min-width:44px;min-height:44px}.product-guide-choice{min-height:44px}@media(max-height:580px){.product-guide-choices{max-height:90px;overflow-y:auto}.product-guide-panel{height:calc(100dvh - 88px)}}
+.product-guide-panel [hidden]{display:none!important}
+.product-guide-local-picker{padding:16px;flex:none;color:#f5f1e6;font-size:15px;line-height:1.45}
+.product-guide-local-picker label{font-weight:700}
+.product-guide-local-picker select{display:block;width:100%;margin:10px 0 0;padding:10px;border:1px solid #cdb7e4;border-radius:10px;font:inherit;font-size:16px;background:#fff9f3;color:#251830;min-height:46px}
+.product-guide-local-picker p{margin:12px 0;overflow-wrap:anywhere}
+.product-guide-local-picker p:empty{margin:0}
+.product-guide-local-picker a,#productGuideRecheck{display:flex;align-items:center;justify-content:center;min-height:44px;background:#cdb7e4;color:#251830;border-radius:10px;text-decoration:none;font-weight:700;cursor:pointer}
+#productGuideRecheck{background:transparent;color:#f5f1e6;border:1px solid #cdb7e4;padding:8px 14px;margin:0 16px 10px}
+.product-guide-panel:has(#productGuidePicker:not([hidden])){height:auto}
+.product-guide-panel :is(select,a,button):focus-visible{outline:3px solid #ffbd7c;outline-offset:2px}
+body.obscure-pop .product-guide-local-picker{color:#253040;background:#fff9f3}
+body.obscure-pop .product-guide-local-picker select{border-color:#b98566;background:#fff}
+body.obscure-pop .product-guide-local-picker a{background:#a83b19;color:white}
+body.obscure-pop #productGuideRecheck{color:#253040;background:white;border-color:#b98566;margin:0}
+body.obscure-pop .product-guide-panel :is(select,a,button):focus-visible{outline-color:#a83b19}

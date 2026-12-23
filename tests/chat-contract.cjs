@@ -67,6 +67,25 @@ const req=async(method,body,origin='https://testia-unifie.vercel.app')=>{
  assert.equal(blocked.answer.error,'free_model_unavailable','Erreur explicitement liée au tarif');
  assert.equal(lookupCount,2,'Chaque POST vérifie le tarif EN DIRECT, sans réutiliser le cache du GET');
  assert.equal(generationCount,0,'Aucune génération payante ne doit partir même si GET indiquait ready');
+ const model=pricing=>({id:'reflection/beam-free',pricing});
+ for(const [registry,expected] of [
+  [null,'registry_unavailable'],[[],'registry_invalid'],[[{id:'reflection/beam'}],'model_missing'],
+  [[model({input:0,output:0,request:'0.01'})],'pricing_unverified'],
+  [[model({input:false,output:'0'})],'pricing_unverified'],
+  [[model({input:0,output:0,output_tiers:[{cost:1}]})],'pricing_unverified'],
+  [[model({input:0,output:0}),model({input:0,output:1})],'pricing_unverified'],
+  [[model({input:0,output:0,request:'0'})],null]
+ ]){
+  const mod={exports:{}};
+  let calls=0;
+  vm.runInNewContext(source,{...fakeProvider,module:mod,fetch:async url=>{
+   calls++;assert.ok(url.endsWith('/models'));
+   return {ok:registry!==null,json:async()=>({data:registry})};
+  }});
+  let response;
+  await mod.exports({method:'GET',headers:{}},{setHeader(){},end(s){response=JSON.parse(s);}});
+  assert.equal(response.diagnostic,expected);assert.equal(response.ready,expected===null);assert.equal(calls,1);
+ }
  console.log('OK : contrat IA, health GET dédupliqué et barrière tarifaire POST vérifiée sans réseau ni dépense.');
 
 })().catch(error=>{console.error(error);process.exitCode=1});

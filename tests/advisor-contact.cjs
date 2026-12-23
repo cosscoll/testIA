@@ -22,6 +22,15 @@ async function run(){
  const health=async req=>{req.resolve({ok:true,json:async()=>({ready:true,freeModelOnly:true})});await drain();};
  const send=txt=>{$('Input').value=txt;$('Form').events.submit({preventDefault(){}});};
  click('Toggle');check(requests.length===0&&$('Send').disabled,'aucun réseau avant accord');
+ check(!$('Picker').hidden&&$('Form').hidden,'choix sans IA avant consentement');
+ const options=$('Offer').children.flatMap(g=>g.children);
+ check(options.length===11,'onze ateliers');
+ for(const opt of options){
+  $('Offer').value=opt.value;$('Offer').events.change();
+  check(!$('Trial').hidden&&$('Trial').href==='https://testia-unifie.vercel.app/atelier-produit.html?id='+opt.value&&$('Summary').textContent,'atelier '+opt.value);
+ }
+ $('Offer').value='constructor';$('Offer').events.change();
+ check($('Trial').hidden&&requests.length===0,'identifiant rejeté sans réseau');
  consent(true);check(requests.length===1&&requests[0].opts.method==='GET','accord déclenche vérification');
  consent(false);check(requests[0].opts.signal.aborted,'retrait annule vérification');await health(requests[0]);check($('Send').disabled,'ancien health ignoré');
  consent(true);await health(requests[1]);check(!$('Send').disabled,'nouvelle vérification');
@@ -35,6 +44,12 @@ async function run(){
  click('Toggle');await health(requests[5]);closing.resolve({ok:true,json:async()=>({reply:'REPONSE FERMEE'})});await drain();check(!$('Messages').children.some(e=>e.textContent==='REPONSE FERMEE'),'réponse fermée ignorée');
  send('Question à effacer');const withdrawing=requests[6];consent(false);check(withdrawing.opts.signal.aborted&&$('Input').value===''&&$('Messages').children.length===1,'retrait efface local');
  withdrawing.resolve({ok:true,json:async()=>({reply:'REPONSE RETIREE'})});await drain();check($('Send').disabled&&$('Messages').children.length===1,'retrait durable');
+ consent(true);
+ requests[7].resolve({ok:true,json:async()=>({ready:false,reason:'free_model_unavailable',diagnostic:'model_missing'})});await drain();
+ check(!$('Picker').hidden&&!$('Alternative').hidden&&$('Send').disabled,'modèle absent');
+ click('Recheck');await health(requests[8]);check($('Picker').hidden&&!$('Send').disabled,'rétablissement');
+ send('Brouillon');requests[9].resolve({ok:false,status:503,json:async()=>({error:'free_model_unavailable'})});await drain();
+ check($('Input').value==='Brouillon'&&!$('Picker').hidden&&$('Send').disabled,'arrêt après POST refusé');
  // Contact : pas de soumission et copie manuelle obsolète retirée.
  const cids=Object.fromEntries(['contactForm','contactCopy','contactCopyStatus','contactSubject','contactMessage'].map(id=>[id,new El()]));
  let ready;const calls=[];const cdoc={getElementById:id=>cids[id],createElement:()=>new El(),addEventListener(k,fn){ready=fn;}};
