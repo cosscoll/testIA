@@ -52,3 +52,9 @@ L’API utilise le modèle `reflection/beam-free`, sans réponse préenregistré
 GET /api/chat répond HTTP 200 même si ready est faux. Sans authentification configurée, reason vaut not_configured. Si le contrôle échoue, reason reste free_model_unavailable et diagnostic précise model_missing (identifiant absent), registry_invalid (liste vide ou invalide), registry_unavailable (erreur de lecture ou réseau) ou pricing_unverified (tarif manquant, variable, non nul, ambigu ou inconnu). En cas de succès, diagnostic vaut null. Le POST vérifie à nouveau les tarifs, y compris les frais par requête et les paliers, sans utiliser le cache.
 
 Le panneau propose une liste locale issue de TESTIA_PRODUCTS avec un descriptif et un lien direct vers l’atelier. Cette navigation fonctionne avant consentement et après indisponibilité du modèle. La liste ne génère ni conversation ni réponse fictive. La référence exclusive reflection/beam-free est absente du registre consulté le 23 décembre. La référence reflection/beam a un tarif non nul.
+
+## 24 décembre 2026 — Filtrage sans envoi
+
+Le champ productGuideFilter est distinct du formulaire génératif. Son contenu reste dans le DOM. Chaque mot significatif doit correspondre au début d’un terme de l’index de l’offre. Les synonymes sont dans assets/unified-advisor.js. Seuls les identifiants du catalogue peuvent créer un lien. La recherche ne remplit jamais le message envoyé au fournisseur.
+
+Le registre du 24 décembre ne liste toujours pas reflection/beam-free. La fiche de [Nemotron gratuit](https://vercel.com/changelog/nemotron-3-5-lightning-now-available-on-ai-gateway-for-free) mentionne une conservation possible des prompts à des fins d’amélioration. Aucun nouvel identifiant activé. Avant un éventuel changement, vérifier les tarifs et les conditions du jour, distinguer les consentements côté client et serveur, écarter les anciennes conversations et rejouer les contrôles avec des données fictives.

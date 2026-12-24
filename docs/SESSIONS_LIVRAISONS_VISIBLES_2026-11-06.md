@@ -1,5 +1,5 @@
 # Studio IA — sessions longues avec livraison visible sur le site
-Mise à jour : 23 décembre 2026
+Mise à jour : 24 décembre 2026
 Source de vérité : https://github.com/cosscoll/testIA/issues/9
 
 ## Règle de livraison
@@ -194,3 +194,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Distinguer une référence absente, un registre invalide ou inaccessible et une gratuité non vérifiée. Le GET de production indique model_missing pour reflection/beam-free.
 - [x] Contrôler les onze liens dans Chromium local à quatre largeurs et comparer JS et CSS au déploiement public.
 - [ ] Valider un éventuel changement du modèle exclusif puis tester une vraie réponse consentie. Ne pas basculer automatiquement.
+
+## 24 décembre 2026 — Recherche par besoin dans le panneau de Yahya
+
+- [x] Filtrer les 11 ateliers avant consentement avec des mots-clés locaux, des synonymes et la prise en charge des accents.
+- [x] Tester les correspondances uniques, multiples et absentes, la remise à zéro et le lien vers la formation 3D à quatre largeurs sous Chromium.
+- [x] Contrôler les fichiers publics sur Vercel. Le modèle historique reste absent.
+- [ ] Décider du choix du fournisseur avant toute transmission à un nouveau modèle. Vérifier la rétention et le texte du consentement.

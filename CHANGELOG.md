@@ -62,3 +62,9 @@ Vercel READY. Compte public HTTP 200, API fermée HTTP 503, adaptateur et test e
 [bdfdf50](https://github.com/cosscoll/testIA/commit/bdfdf5083cd31ee35b38a420cc8a66b12a49a860) déployé. Le panneau de Yahya permet de choisir un atelier par famille et d’en lire le descriptif sans contacter l’IA. En cas de refus du modèle pendant un envoi, le texte est conservé et la vérification peut être relancée.
 
 Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement avec API simulée, Chromium a vérifié les onze liens à 320, 390, 844 et 1 366 px, sans appel au conseiller avant consentement. Les deux fichiers JS et CSS servis correspondent au commit. En production, GET /api/chat confirme model_missing. La génération reste indisponible. Aucun envoi de prompt réel ni changement de modèle.
+
+## 24 décembre 2026 — Recherche locale des ateliers
+
+[4c0f863](https://github.com/cosscoll/testIA/commit/4c0f8637a46e0608e0d82a8ced0dbc1e43139e0f) déployé. Le panneau de Yahya filtre les offres par titre, famille, description et synonymes sans transmettre la recherche. Un résultat unique donne accès à l’atelier. En cas de résultats multiples, la sélection reste manuelle. Une requête sans résultat retire le lien précédent.
+
+Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement, Chromium a validé 11 recherches à 320, 390, 844 et 1 366 px, les cas ambigus ou sans correspondance et la réinitialisation. Aucun appel à /api/chat pendant ces recherches. JS et CSS vérifiés sur le domaine public. Aucun changement de fournisseur.
