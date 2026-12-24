@@ -31,6 +31,13 @@ async function run(){
  }
  $('Offer').value='constructor';$('Offer').events.change();
  check($('Trial').hidden&&requests.length===0,'identifiant rejeté sans réseau');
+ const search=text=>{$('Filter').value=text;$('Filter').events.input();};
+ for(const [i,term] of ['ménage','RELANCE','affiche','vitrine','vidéo','outils workflow','sources','site 3d','chatbot','formation automatiser','débutant'].entries()){
+  search(term);check($('Offer').value===options[i].value&&!$('Trial').hidden,'recherche '+term);
+ }
+ search('workflow');check($('Trial').hidden&&$('Count').textContent.startsWith('2 '),'plusieurs ateliers');
+ search('astronomie');check($('Offer').hidden&&$('Trial').hidden,'aucune offre');
+ search('');check(!$('Offer').hidden&&$('Count').textContent.startsWith('11 ')&&!requests.length,'réinitialisation sans réseau');
  consent(true);check(requests.length===1&&requests[0].opts.method==='GET','accord déclenche vérification');
  consent(false);check(requests[0].opts.signal.aborted,'retrait annule vérification');await health(requests[0]);check($('Send').disabled,'ancien health ignoré');
  consent(true);await health(requests[1]);check(!$('Send').disabled,'nouvelle vérification');

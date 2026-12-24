@@ -84,3 +84,6 @@ body.obscure-pop .product-guide-local-picker select{border-color:#b98566;backgro
 body.obscure-pop .product-guide-local-picker a{background:#a83b19;color:white}
 body.obscure-pop #productGuideRecheck{color:#253040;background:white;border-color:#b98566;margin:0}
 body.obscure-pop .product-guide-panel :is(select,a,button):focus-visible{outline-color:#a83b19}
+#productGuideFilter{display:block;width:100%;box-sizing:border-box;font-size:16px;min-height:44px;background:white;color:#252433;border:1px solid #b98566;border-radius:10px;padding:8px 10px;margin:8px 0}
+#productGuideFilter:focus-visible{outline:3px solid #bd4722;outline-offset:2px}
+#productGuideCount{display:block;font-size:13px;line-height:1.45}

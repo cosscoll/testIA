@@ -21,7 +21,7 @@
   '<div class="product-guide-header"><div><strong>Yahya — Assistant IA</strong><span id="productGuideStatus" role="status">Packs · Banques d’outils · Formations</span></div>',
   '<div class="product-guide-header-actions"><button type="button" id="productGuideReset" aria-label="Recommencer la conversation" title="Recommencer">↺</button>',
   '<button type="button" id="productGuideClose" aria-label="Fermer le guide" title="Fermer">×</button></div></div>',
-  '<div class="product-guide-local-picker" id="productGuidePicker"><label for="productGuideOffer">Essayer un atelier sans IA</label><select id="productGuideOffer"><option value="">Choisir parmi les 11 ateliers</option></select><p id="productGuideSummary" aria-live="polite"></p><a id="productGuideTrial" hidden>Ouvrir l’atelier gratuit →</a></div>',
+  '<div class="product-guide-local-picker" id="productGuidePicker" tabindex="-1"><label for="productGuideFilter">Trouver un atelier sans IA</label><input type="search" id="productGuideFilter" placeholder="Ex. relance, affiche, site 3D…" autocomplete="off" spellcheck="false" maxlength="100"><span id="productGuideCount" role="status"></span><select id="productGuideOffer" aria-label="Choisir un atelier"></select><p id="productGuideSummary" aria-live="polite"></p><a id="productGuideTrial" hidden>Ouvrir l’atelier gratuit →</a></div>',
   '<div class="product-guide-alternative" id="productGuideAlternative" hidden><button type="button" id="productGuideRecheck">Vérifier à nouveau</button></div>',
   '<div class="product-guide-messages" id="productGuideMessages" role="log" aria-live="polite" aria-relevant="additions"></div>',
   '<div class="product-guide-choices" id="productGuideChoices" role="group" aria-label="Exemples de projets"></div>',
@@ -75,14 +75,42 @@
   const trial=make('a',null,'Essayer l’atelier gratuit →');trial.href=p.workshop;el.appendChild(trial);messages.appendChild(el);
  };
  const picker=$('productGuidePicker'),offer=$('productGuideOffer'),trial=$('productGuideTrial'),summary=$('productGuideSummary');
- for(const [type,title] of [['procedures','Procédures'],['outils','Outils'],['formations','Formations']]){
-  const group=make('optgroup');group.label=title;
-  for(const [id,p] of Object.entries(PRODUCTS)){
-   if(p.type!==type)continue;
-   const option=make('option',null,p.title);option.value=id;group.appendChild(option);
+ const filter=$('productGuideFilter'),count=$('productGuideCount');
+ const synonyms={
+  conciergerie:'location saisonnière ménage arrivée départ logement registre procédure airbnb',
+  redaction:'écrire email mail courriel newsletter relance publication texte réseaux sociaux',
+  visuels:'photo image affiche graphisme illustration logo design réseaux sociaux',
+  web:'internet vitrine html maquette page landing design',
+  video:'montage scénario storyboard film podcast son musique',
+  automatisation:'automatiser flux workflow tâches répétitives',
+  analyse:'sources étude marché synthèse veille comparer comparaison',
+  'formation-3d':'animation threejs webgl internet',
+  'formation-agents':'chatbot bots assistants conversationnels',
+  'formation-auto':'automatisation workflow scénario incidents tâches répétitives',
+  'formation-quotidien':'débuter débutant initiation productivité organisation'
+ };
+ const words=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[];
+ const stop=new Set(words('je veux voudrais cherche pour faire avec mon mes ma une des les sur dans par apprendre comment creer besoin trouver du de la le en un au et'));
+ const filterOffers=()=>{
+  const terms=words(filter.value).filter(w=>w.length>1&&!stop.has(w));
+  offer.replaceChildren();
+  const placeholder=make('option',null,'Choisir un atelier');placeholder.value='';offer.appendChild(placeholder);
+  const hits=[];
+  for(const [type,title] of [['procedures','Procédures'],['outils','Outils'],['formations','Formations']]){
+   const group=make('optgroup');group.label=title;
+   for(const [id,p] of Object.entries(PRODUCTS)){
+    if(p.type!==type)continue;
+    const tokens=words([title,p.title,p.description,synonyms[id]].join(' '));
+    if(!terms.every(term=>tokens.some(token=>token.startsWith(term.replace(/s$/,'')))))continue;
+    const option=make('option',null,p.title);option.value=id;group.appendChild(option);hits.push(id);
+   }
+   if(group.children.length)offer.appendChild(group);
   }
-  if(group.children.length)offer.appendChild(group);
- }
+  offer.hidden=!hits.length;
+  offer.value=hits.length===1?hits[0]:'';
+  count.textContent=!hits.length?'Aucun atelier trouvé. Essayez un autre mot ou effacez la recherche.':hits.length===1?'1 atelier trouvé':hits.length+' ateliers disponibles';
+  selectTrial();
+ };
  const selectTrial=()=>{
   const p=Object.hasOwn(PRODUCTS,offer.value)?PRODUCTS[offer.value]:null;
   summary.textContent=p?.description||'';
@@ -91,6 +119,7 @@
   else trial.removeAttribute?.('href');
  };
  offer.addEventListener('change',selectTrial);
+ filter.addEventListener('input',filterOffers);
  const syncControls=()=>{
   const disabled=pending||!canSend||!consent.checked;
   picker.hidden=canSend||!catalogue.length;
@@ -132,7 +161,7 @@
  };
  const start=()=>{
   cancelMessage();
-  history=[];messages.replaceChildren();offer.value='';selectTrial();
+  history=[];messages.replaceChildren();filter.value='';filterOffers();
   setBusy(false);
   bubble('Bonjour, je suis Yahya. Je peux vous aider à choisir entre un pack de procédures, une banque d’outils IA ou une formation. Quel est votre objectif ?','bot');
   showPresets();syncControls();
@@ -186,7 +215,7 @@
  const open=value=>{
   if(!value){cancelMessage();cancelHealth();setStatus('Conversation interrompue. Réouvrez pour reprendre.');}
   panel.hidden=!value;toggle.setAttribute('aria-expanded',String(value));
-  if(value){if(consent.checked){getAvailable();if(canSend)input.focus();else close.focus();}else{setStatus('Ateliers accessibles sans envoi de message');if(picker.hidden)consent.focus();else offer.focus();}}else toggle.focus();
+  if(value){if(consent.checked){getAvailable();if(canSend)input.focus();else close.focus();}else{setStatus('Ateliers accessibles sans envoi de message');if(picker.hidden)consent.focus();else picker.focus();}}else toggle.focus();
  };
  start();
  toggle.addEventListener('click',()=>open(panel.hidden));
