@@ -21,7 +21,7 @@
   '<div class="product-guide-header"><div><strong>Yahya — Assistant IA</strong><span id="productGuideStatus" role="status">Packs · Banques d’outils · Formations</span></div>',
   '<div class="product-guide-header-actions"><button type="button" id="productGuideReset" aria-label="Recommencer la conversation" title="Recommencer">↺</button>',
   '<button type="button" id="productGuideClose" aria-label="Fermer le guide" title="Fermer">×</button></div></div>',
-  '<div class="product-guide-local-picker" id="productGuidePicker" tabindex="-1"><label for="productGuideFilter">Trouver un atelier sans IA</label><input type="search" id="productGuideFilter" placeholder="Ex. relance, affiche, site 3D…" autocomplete="off" spellcheck="false" maxlength="100"><span id="productGuideCount" role="status"></span><select id="productGuideOffer" aria-label="Choisir un atelier"></select><p id="productGuideSummary" aria-live="polite"></p><a id="productGuideTrial" hidden>Ouvrir l’atelier gratuit →</a></div>',
+  '<div class="product-guide-local-picker" id="productGuidePicker" tabindex="-1"><label for="productGuideFilter">Trouver un atelier sans IA</label><input type="search" id="productGuideFilter" placeholder="Ex. relance, affiche, site 3D…" autocomplete="off" spellcheck="false" maxlength="100"><span id="productGuideCount" role="status"></span><div id="productGuideCompare" hidden></div><select id="productGuideOffer" aria-label="Choisir un atelier"></select><p id="productGuideSummary" aria-live="polite"></p><a id="productGuideTrial" hidden>Ouvrir l’atelier gratuit →</a><a id="productGuideResume" href="'+new URL('atelier-produit.html?reprise=1',siteRoot).href+'">Reprendre un brouillon →</a></div>',
   '<div class="product-guide-alternative" id="productGuideAlternative" hidden><button type="button" id="productGuideRecheck">Vérifier à nouveau</button></div>',
   '<div class="product-guide-messages" id="productGuideMessages" role="log" aria-live="polite" aria-relevant="additions"></div>',
   '<div class="product-guide-choices" id="productGuideChoices" role="group" aria-label="Exemples de projets"></div>',
@@ -75,40 +75,65 @@
   const trial=make('a',null,'Essayer l’atelier gratuit →');trial.href=p.workshop;el.appendChild(trial);messages.appendChild(el);
  };
  const picker=$('productGuidePicker'),offer=$('productGuideOffer'),trial=$('productGuideTrial'),summary=$('productGuideSummary');
- const filter=$('productGuideFilter'),count=$('productGuideCount');
+ const filter=$('productGuideFilter'),count=$('productGuideCount'),compare=$('productGuideCompare');
  const synonyms={
   conciergerie:'location saisonnière ménage arrivée départ logement registre procédure airbnb',
-  redaction:'écrire email mail courriel newsletter relance publication texte réseaux sociaux',
+  redaction:'écrire rédiger email mail courriel newsletter relance publication texte réseaux sociaux',
   visuels:'photo image affiche graphisme illustration logo design réseaux sociaux',
-  web:'internet vitrine html maquette page landing design',
+  web:'internet vitrine html maquette page landing design simple',
   video:'montage scénario storyboard film podcast son musique',
-  automatisation:'automatiser flux workflow tâches répétitives',
+  automatisation:'automatiser flux workflow tâches répétitives rappels',
   analyse:'sources étude marché synthèse veille comparer comparaison',
   'formation-3d':'animation threejs webgl internet',
-  'formation-agents':'chatbot bots assistants conversationnels',
-  'formation-auto':'automatisation workflow scénario incidents tâches répétitives',
+  'formation-agents':'chatbot bots assistants conversationnels construire',
+  'formation-auto':'automatisation workflow scénario incidents tâches répétitives construire contrôler',
   'formation-quotidien':'débuter débutant initiation productivité organisation'
  };
- const words=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[];
- const stop=new Set(words('je veux voudrais cherche pour faire avec mon mes ma une des les sur dans par apprendre comment creer besoin trouver du de la le en un au et'));
+ const words=text=>text.toLowerCase().replace(/e[- ]mails?\b/g,'email').normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]+/g)||[];
+ const stop=new Set(words('me former souhaiterais aimerais je veux voudrais cherche pour faire avec mon mes ma une des les sur dans par apprendre comment creer besoin trouver du de la le en un au et'));
  const filterOffers=()=>{
-  const terms=words(filter.value).filter(w=>w.length>1&&!stop.has(w));
+  const query=words(filter.value);
+  const training=query.some(w=>['apprendre','former','formation','formations'].includes(w));
+  const automation=query.some(w=>w.startsWith('automatis')||w==='workflow');
+  const terms=query.filter(w=>w.length>1&&!stop.has(w));
   offer.replaceChildren();
   const placeholder=make('option',null,'Choisir un atelier');placeholder.value='';offer.appendChild(placeholder);
   const hits=[];
+  compare.replaceChildren();
   for(const [type,title] of [['procedures','Procédures'],['outils','Outils'],['formations','Formations']]){
    const group=make('optgroup');group.label=title;
    for(const [id,p] of Object.entries(PRODUCTS)){
     if(p.type!==type)continue;
-    const tokens=words([title,p.title,p.description,synonyms[id]].join(' '));
+    const tokens=words([title,p.title,p.description,synonyms[id],automation&&id==='automatisation'?'relances emails mails courriels':''].join(' '));
     if(!terms.every(term=>tokens.some(token=>token.startsWith(term.replace(/s$/,'')))))continue;
     const option=make('option',null,p.title);option.value=id;group.appendChild(option);hits.push(id);
    }
    if(group.children.length)offer.appendChild(group);
   }
-  offer.hidden=!hits.length;
+  const courses=hits.filter(id=>PRODUCTS[id].type==='formations');
+  if(training&&courses.length&&courses.length<hits.length){
+   // La liste native reste cohérente avec les destinations proposées.
+   hits.splice(0,hits.length,...courses);
+   offer.replaceChildren(placeholder);
+   for(const id of courses){
+    const option=make('option',null,PRODUCTS[id].title);option.value=id;offer.appendChild(option);
+   }
+  }
+  const paired=hits.length===2;
+  compare.hidden=!paired;
+  if(paired){
+   for(const id of hits){
+    const p=PRODUCTS[id],link=make('a','guide-match');
+    link.href=p.workshop;
+    const label={formations:'Formation',outils:'Outils',procedures:'Procédures'}[p.type];
+    link.appendChild(make('strong',null,label+' · '+p.title+' →'));
+    link.appendChild(make('span',null,p.description));
+    compare.appendChild(link);
+   }
+  }
+  offer.hidden=!hits.length||paired;
   offer.value=hits.length===1?hits[0]:'';
-  count.textContent=!hits.length?'Aucun atelier trouvé. Essayez un autre mot ou effacez la recherche.':hits.length===1?'1 atelier trouvé':hits.length+' ateliers disponibles';
+  count.textContent=!hits.length?'Aucun atelier trouvé. Essayez un autre mot ou effacez la recherche.':hits.length===1?'1 atelier trouvé':paired?'2 ateliers · Choisissez votre objectif':hits.length+' ateliers disponibles';
   selectTrial();
  };
  const selectTrial=()=>{
