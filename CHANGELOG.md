@@ -68,3 +68,7 @@ Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement a
 [4c0f863](https://github.com/cosscoll/testIA/commit/4c0f8637a46e0608e0d82a8ced0dbc1e43139e0f) déployé. Le panneau de Yahya filtre les offres par titre, famille, description et synonymes sans transmettre la recherche. Un résultat unique donne accès à l’atelier. En cas de résultats multiples, la sélection reste manuelle. Une requête sans résultat retire le lien précédent.
 
 Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement, Chromium a validé 11 recherches à 320, 390, 844 et 1 366 px, les cas ambigus ou sans correspondance et la réinitialisation. Aucun appel à /api/chat pendant ces recherches. JS et CSS vérifiés sur le domaine public. Aucun changement de fournisseur.
+
+## 29 décembre 2026 — Comparaison de brouillons
+
+[60c457e](https://github.com/cosscoll/testIA/commit/60c457eeb1780ded57244280a95e8aac4f9fbe16) déployé. La page de reprise ouvre un fichier directement ou présente une liste locale de 2 à 12 fichiers. Les erreurs sont affichées individuellement. Les fichiers sources restent inchangés. Le choix cible la première réponse vide ou le début du formulaire complet. Les 15 suites Node et les essais Chromium locaux sur trois largeurs passent, y compris les versions du même atelier et la limite de fichiers. Les fichiers HTML, CSS et JS de production correspondent au commit.

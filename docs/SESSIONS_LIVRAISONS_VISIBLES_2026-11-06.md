@@ -1,5 +1,5 @@
 # Studio IA — sessions longues avec livraison visible sur le site
-Mise à jour : 24 décembre 2026
+Mise à jour : 29 décembre 2026
 Source de vérité : https://github.com/cosscoll/testIA/issues/9
 
 ## Règle de livraison
@@ -201,3 +201,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Tester les correspondances uniques, multiples et absentes, la remise à zéro et le lien vers la formation 3D à quatre largeurs sous Chromium.
 - [x] Contrôler les fichiers publics sur Vercel. Le modèle historique reste absent.
 - [ ] Décider du choix du fournisseur avant toute transmission à un nouveau modèle. Vérifier la rétention et le texte du consentement.
+
+## 29 décembre 2026 — Reprise de plusieurs brouillons
+
+- [x] Comparer les noms, ateliers, réponses remplies et contrôles cochés pour 12 fichiers maximum de 64 Kio chacun. Aucune sauvegarde automatique.
+- [x] Isoler les fichiers invalides et conserver les versions distinctes du même atelier. Retirer la liste à la reprise et rejoindre le premier champ vide.
+- [x] Vérifier les 15 suites Node, les 66 imports individuels et la sélection multiple dans Chromium local à 320, 390 et 1 366 px. Comparer les trois fichiers en ligne.
+- [ ] Confirmer le sélecteur multiple natif sur appareils physiques.
