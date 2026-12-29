@@ -208,3 +208,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Isoler les fichiers invalides et conserver les versions distinctes du même atelier. Retirer la liste à la reprise et rejoindre le premier champ vide.
 - [x] Vérifier les 15 suites Node, les 66 imports individuels et la sélection multiple dans Chromium local à 320, 390 et 1 366 px. Comparer les trois fichiers en ligne.
 - [ ] Confirmer le sélecteur multiple natif sur appareils physiques.
+
+## 29 décembre 2026 — Orientation et accès aux brouillons
+
+- [x] Proposer deux liens descriptifs lorsque deux ateliers correspondent à la recherche locale. Favoriser les formations correspondantes si la personne demande à apprendre.
+- [x] Distinguer « relance » de « automatiser mes relances » et gérer les variantes de « e-mail ».
+- [x] Rejoindre la reprise depuis le panneau local. Vérifier les 11 recherches, deux comparaisons, une absence de résultat et le passage à la reprise à 320, 390, 844 et 1 366 px dans Chromium local.
+- [x] Contrôler les deux fichiers publics du conseiller. Le choix du fournisseur reste ouvert.

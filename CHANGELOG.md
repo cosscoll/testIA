@@ -72,3 +72,7 @@ Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement, 
 ## 29 décembre 2026 — Comparaison de brouillons
 
 [60c457e](https://github.com/cosscoll/testIA/commit/60c457eeb1780ded57244280a95e8aac4f9fbe16) déployé. La page de reprise ouvre un fichier directement ou présente une liste locale de 2 à 12 fichiers. Les erreurs sont affichées individuellement. Les fichiers sources restent inchangés. Le choix cible la première réponse vide ou le début du formulaire complet. Les 15 suites Node et les essais Chromium locaux sur trois largeurs passent, y compris les versions du même atelier et la limite de fichiers. Les fichiers HTML, CSS et JS de production correspondent au commit.
+
+## 29 décembre 2026 — Comparaison et recherche de Yahya
+
+[fdce90c](https://github.com/cosscoll/testIA/commit/fdce90c831661bacd0072b6de69a3addbb0b599f) déployé. Deux correspondances affichent désormais les descriptions et les accès directs aux ateliers. La recherche distingue rédaction et automatisation de relances, tient compte des demandes de formation et propose un accès aux brouillons. Aucune transmission des mots-clés au fournisseur. Les 15 suites Node ciblées passent, dont 58 contrôles du conseiller et du contact. Vérifications Chromium locales sur quatre largeurs et comparaison des fichiers JS et CSS sur Vercel réussies.
