@@ -20,35 +20,75 @@
   const intro=$('depthResume'),content=$('depthContent'),pick=$('depthPick'),button=$('depthChoose'),report=$('depthReadStatus');
   intro.hidden=false;content.hidden=true;document.title='Reprendre un brouillon — Studio IA';
   const raw=$('depthRaw'),paste=$('depthPaste'),erase=$('depthErase');
+  const batch=$('depthBatch'),list=$('depthList');
   let opened=false,revision=0;
-  function resume(text){
-   if(opened)return;
-   if(text.length>65536||new Blob([text]).size>65536){report.textContent='Brouillon trop volumineux (64 Kio maximum).';return;}
+  function clearList(){
+   revision++;batch.hidden=true;list.replaceChildren();button.disabled=false;
+  }
+  function parseDraft(text){
+   if(text.length>65536||new Blob([text]).size>65536)return {error:'Brouillon trop volumineux (64 Kio maximum).'};
    let data;
-   try{data=JSON.parse(text);}catch{report.textContent='JSON illisible. Copiez le brouillon complet.';return;}
-   if(!catalog.some(p=>p.id===data?.product)||!valid(data,depths[data.product])){
-    report.textContent='Format incompatible. Utilisez un brouillon Studio IA, et non une sélection ou un dossier IAgile.';return;
+   try{data=JSON.parse(text);}catch{return {error:'JSON illisible. Vérifiez le contenu du brouillon.'};}
+   const product=catalog.find(p=>p.id===data?.product);
+   if(!product||!depths[product.id]||!valid(data,depths[product.id])){
+    return {error:'Format incompatible. Utilisez un brouillon Studio IA, et non une sélection ou un dossier IAgile.'};
    }
-   openWorkshop(data.product,data);
+   return {data,product};
+  }
+  function resume({error,data}){
+   if(opened)return;
+   if(error){report.textContent=error;return;}
+   clearList();openWorkshop(data.product,data);
    opened=true;raw.value='';intro.hidden=true;content.hidden=false;
    try{window.history.replaceState(null,'','./atelier-produit.html?id='+encodeURIComponent(data.product));}catch{}
-   $('depthField0').focus();
+   const missing=data.answers.findIndex(answer=>!answer.trim());
+   $('depthField'+Math.max(0,missing)).focus();
   }
-  raw.addEventListener('input',()=>{revision++;report.textContent='';});
-  erase.addEventListener('click',()=>{revision++;raw.value='';report.textContent='Texte effacé.';raw.focus();});
-  paste.addEventListener('click',()=>{revision++;resume(raw.value);});
+  function showFile(file,result,ticket,index){
+   const row=document.createElement('li');
+   function add(tag,text){
+    const node=document.createElement(tag);node.textContent=text;row.append(node);return node;
+   }
+   add('strong',result.product?.title||'Fichier non reconnu');
+   add('small',file.name);
+   if(result.error)add('p',result.error);
+   else{
+    const {answers,checks}=result.data;
+    const filled=answers.filter(v=>v.trim()).length;
+    add('p',filled+'/'+answers.length+' réponses · '+checks.filter(Boolean).length+'/'+checks.length+' contrôles cochés');
+    const action=add('button',filled===answers.length?'Relire':'Continuer');
+    action.className='depth-secondary';action.type='button';
+    action.setAttribute('aria-label',action.textContent+' le brouillon '+(index+1)+' · '+result.product.title+' · '+file.name);
+    action.addEventListener('click',()=>{if(ticket===revision)resume(result);});
+   }
+   list.append(row);
+  }
+  $('depthClearList').addEventListener('click',()=>{
+   clearList();report.textContent='Liste retirée. Vos fichiers restent sur votre appareil.';button.focus();
+  });
+  raw.addEventListener('input',()=>{clearList();report.textContent='';});
+  erase.addEventListener('click',()=>{clearList();raw.value='';report.textContent='Texte effacé.';raw.focus();});
+  paste.addEventListener('click',()=>{clearList();resume(parseDraft(raw.value));});
   button.addEventListener('click',()=>pick.click());
   pick.addEventListener('change',async()=>{
-   const file=pick.files[0];pick.value='';
-   if(!file||button.disabled||opened)return;
-   const ticket=++revision;
-   button.disabled=true;
-   try{
-    if(file.size>65536){report.textContent='Fichier trop volumineux (64 Kio maximum).';return;}
-    const text=await file.text();
-    if(ticket===revision)resume(text);
-   }catch{if(ticket===revision)report.textContent='Lecture impossible. Essayez de coller le texte du brouillon.';}
-   finally{button.disabled=false;}
+   const files=Array.from(pick.files);pick.value='';
+   if(!files.length||button.disabled||opened)return;
+   clearList();
+   if(files.length>12){report.textContent='Choisissez 12 fichiers maximum à la fois.';return;}
+   const ticket=revision;
+   button.disabled=true;report.textContent='Lecture locale en cours…';
+   const results=await Promise.all(files.map(async file=>{
+    if(file.size>65536)return {error:'Fichier trop volumineux (64 Kio maximum).'};
+    try{return parseDraft(await file.text());}
+    catch{return {error:'Lecture impossible. Essayez de coller le texte du brouillon.'};}
+   }));
+   if(ticket!==revision)return;
+   button.disabled=false;
+   if(files.length===1){resume(results[0]);return;}
+   results.forEach((result,i)=>showFile(files[i],result,ticket,i));
+   const total=results.filter(r=>r.data).length;
+   report.textContent=total+' sur '+files.length+' fichiers peuvent être ouverts.';
+   batch.hidden=false;$('depthBatchTitle').focus();
   });
  }else openWorkshop(params.get('id'));
  function openWorkshop(id,draft){

@@ -11,6 +11,7 @@ async function run({id},pasteMode){
   constructor(tag){this.tag=tag;this.children=[];this.value='';this.events={};this.checked=false;}
   set id(v){els[v]=this;}
   append(...nodes){this.children.push(...nodes);}
+  replaceChildren(){this.children=[];}
   all(){return [this,...this.children.flatMap(n=>n.all())];}
   querySelectorAll(s){return this.all().filter(n=>n.tag===(s==='textarea'?'textarea':'input'));}
   addEventListener(k,f){this.events[k]=f;}
@@ -70,6 +71,19 @@ async function run({id},pasteMode){
  for(const invalid of ['null','{','a'.repeat(65537),JSON.stringify({...data,product:'__proto__'}),JSON.stringify({...data,answers:[3]}),JSON.stringify({...data,schema:'old'})]){
   await upload(invalid);assert.equal(url,null);assert.equal(get('Content').hidden,true);assert.equal(get('Choose').disabled,false);
  }
+ const batch=async files=>{get('Pick').files=files;await get('Pick').events.change();};
+ const validFile=new Blob([raw]);
+ await batch(Array(13).fill(validFile));
+ assert.match(get('ReadStatus').textContent,/12 fichiers/);
+ await batch([validFile,new Blob(['{']),new Blob(['x'.repeat(65537)]),validFile,{size:1,text:async()=>{throw Error()}}]);
+ assert.equal(get('List').children.length,5);
+ const actions=get('List').all().filter(n=>n.tag==='button');
+ assert.equal(actions.length,2);
+ get('ClearList').click();actions[0].click();
+ assert.equal(url,null);assert.equal(get('List').children.length,0);
+ await batch(Array(12).fill(validFile));
+ assert.equal(get('List').children.length,12);
+ get('ClearList').click();
  if(pasteMode){
   const input=get('Raw');
   input.value='invalid';get('Paste').click();assert.equal(url,null);

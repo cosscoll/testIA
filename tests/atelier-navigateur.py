@@ -38,6 +38,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             assert page.locator('#depthField2:focus').count() == 1
             assert not page.locator('#depthChecks input').first.is_checked()
 
+        saved = []
         for offer in ids:
             page.goto(url + '?id=' + offer)
             check_width()
@@ -49,6 +50,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
                 page.click('#depthSave')
             path = Path(tmp) / downloaded.value.suggested_filename
             downloaded.value.save_as(path)
+            saved.append(path)
             page.goto(url + '?reprise=1')
             check_width()
             if offer == ids[0]:
@@ -62,6 +64,33 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
             page.reload()
             import_file('#depthRestore', path)
             assert not errors, errors
-        print(width, 'px — 22 imports validés')
+        import json
+        page.goto(url + '?reprise=1')
+        partial = Path(tmp) / ('version-' + 'a'*110 + '.json')
+        data = json.loads(saved[0].read_text())
+        data['answers'][3] = ' '
+        partial.write_text(json.dumps(data))
+        page.set_input_files('#depthPick', saved + [partial, bad])
+        page.wait_for_selector('#depthReadStatus:text("12 fichiers maximum")')
+        with page.expect_file_chooser() as picker:
+            page.click('#depthChoose')
+        assert picker.value.is_multiple()
+        picker.value.set_files(saved + [bad])
+        page.wait_for_selector('#depthBatch')
+        assert page.locator('#depthList li').count() == 12
+        assert page.locator('#depthList button').count() == 11
+        check_width()
+        page.click('#depthClearList')
+        assert not page.locator('#depthList li').count()
+        page.set_input_files('#depthPick', [saved[0], partial, bad])
+        page.wait_for_selector('#depthBatch')
+        check_width()
+        assert page.locator('#depthList button').all_text_contents() == ['Relire', 'Continuer']
+        page.get_by_role('button', name='Continuer le brouillon 2').click()
+        assert page.url.endswith('?id=' + ids[0])
+        assert page.locator('#depthField3:focus').count() == 1
+        assert not page.locator('#depthList li').count()
+        assert not errors, errors
+        print(width, 'px — 22 imports et sélection multiple validés')
         page.close()
     browser.close()
