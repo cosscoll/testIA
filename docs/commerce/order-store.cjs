@@ -1,6 +1,7 @@
 /* Adaptateur SQLite local, Node 22.13+ avec node:sqlite. Aucune route publique.
    Une transaction synchrone ne doit jamais couvrir une requête réseau. */
 'use strict';
+const {randomUUID}=require('node:crypto');
 const {DatabaseSync}=require('node:sqlite');
 const {isProduct}=require('./authorization.cjs');
 const {processEvent}=require('./payment-contract.cjs');
@@ -31,6 +32,12 @@ function openStore({path=':memory:',verifyAndRead,clock=Date.now}={}){
   expiresAt INTEGER CHECK(expiresAt IS NULL OR expiresAt>0),
   PRIMARY KEY(orderId,productId),FOREIGN KEY(orderId,productId) REFERENCES items(orderId,productId)
  ) STRICT;
+ CREATE TABLE IF NOT EXISTS tickets(
+  ticket TEXT PRIMARY KEY,subject TEXT NOT NULL,product TEXT NOT NULL,
+  orderId TEXT NOT NULL REFERENCES orders(id),resourceId TEXT NOT NULL,
+  version TEXT NOT NULL,objectKey TEXT NOT NULL,deadline INTEGER NOT NULL
+ ) STRICT;
+ CREATE INDEX IF NOT EXISTS ticket_deadlines ON tickets(deadline);
  CREATE TABLE IF NOT EXISTS resources(
   productId TEXT,id TEXT,title TEXT NOT NULL,version TEXT NOT NULL,objectKey TEXT NOT NULL UNIQUE,
   active INTEGER NOT NULL CHECK(active IN (0,1)),expiresAt INTEGER CHECK(expiresAt IS NULL OR expiresAt>0),
@@ -112,7 +119,24 @@ function openStore({path=':memory:',verifyAndRead,clock=Date.now}={}){
     grant:{orderId:row.id,userId:subject,productId:product,status:'active',expiresAt:row.expiresAt}};
   });
  }
- return {createOrder,putResource,readPurchase,close:()=>db.close(),
+ // Hors production. Seule la bibliothèque serveur émet ces références.
+ const tickets={
+  issue({subject,product,orderId,resourceId,version,objectKey,deadline}){
+   const ticket=randomUUID();
+   return atomic(true,()=>{
+    const now=clock();
+    if(!positive(now)||!positive(deadline)||deadline<=now||deadline-now>60000)throw Error('invalid_deadline');
+    run('DELETE FROM tickets WHERE deadline<=?',now);
+    run('INSERT INTO tickets VALUES(?,?,?,?,?,?,?,?)',ticket,subject,product,orderId,resourceId,version,objectKey,deadline);
+    return ticket;
+   });
+  },
+  take(ticket,subject){
+   const now=clock();if(!positive(now))throw Error('invalid_clock');
+   return one('DELETE FROM tickets WHERE ticket=? AND subject=? AND deadline>? RETURNING *',ticket,subject,now);
+  }
+ };
+ return {tickets,createOrder,putResource,readPurchase,close:()=>db.close(),
   receive:(rawBody,signature)=>processEvent({rawBody,signature,verifyAndRead,transaction})};
 }
 module.exports={openStore};

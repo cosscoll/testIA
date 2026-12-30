@@ -17,6 +17,20 @@ list.children.forEach(({children:[title,workshop,product]},i)=>{
  assert.equal(workshop.href,'./atelier-produit.html?id='+ids[i]);
  assert.equal(product.href,'./produit.html?id='+ids[i]+'&vue=simple');
 });
+let links=0;
+for(const [i,item] of list.children.entries()){
+ const details=item.children[3],deep=window.TESTIA_DEEP[ids[i]];
+ const urls=details.children.slice(2).map(a=>a.href);
+ links+=urls.length;
+ assert.equal(urls[0],deep.demo);
+ if(deep.secondary)assert.deepEqual(urls.slice(1),[deep.secondary,deep.practice]);
+ else if(deep.practice)assert.deepEqual(urls.slice(1),[deep.practice,deep.practice.replace('projet-pratique','evaluation-transfert')]);
+}
+assert.equal(links,21);
+const saved=window.TESTIA_DEEP.web.demo;
+window.TESTIA_DEEP.web.demo='https://example.invalid/';
+events.pageshow();assert.equal(list.children[3].children.length,3);
+window.TESTIA_DEEP.web.demo=saved;
 for(data of ['{','{}',false]){events.storage({key:null});assert.equal(list.children.length,0);assert.match(status.textContent,/indisponible/);}
 data='["web"]';events.storage({key:'studio-ia-selection-v1'});assert.equal(list.children.length,1);
 assert.ok(read('compte.html').includes('./atelier-produit.html?reprise=1'));

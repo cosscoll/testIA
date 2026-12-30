@@ -10,7 +10,8 @@ const path=join(dir,'fixture.sqlite');
 const win={};
 require('node:vm').runInNewContext(readFileSync(require.resolve('../assets/data.js'),'utf8'),{window:win});
 const ids=Array.from(win.TESTIA_PRODUCTS,p=>p.id);
-const options={path,verifyAndRead:async(e,s)=>s==='fixture'?e:null};
+let now=1000;
+const options={path,clock:()=>now,verifyAndRead:async(e,s)=>s==='fixture'?e:null};
 let store,observer,db;
 async function run(){
  store=openStore(options);observer=openStore(options);db=new DatabaseSync(path);
@@ -55,9 +56,45 @@ async function run(){
   assert.equal((await library.download(req)).status,200);
   assert.equal((await library.download({...req,token:'B'})).status,403);
  }
+ let reads=0,hook=()=>{},identity='A';
+ const build=source=>createLibrary({verifyIdentity:async token=>({subject:token==='A'?identity:token,anonymous:false}),
+  readPurchase:source.readPurchase,tickets:source.tickets,clock:()=>now,
+  readPrivate:async meta=>{reads++;await hook();return Buffer.from('fixture');}});
+ const client=build(store),second=build(observer);
+ const prepare=async(product='web')=>{
+
+  const result=await client.prepare({token:'A',product,resourceId:'guide'});
+  assert.deepEqual(Object.keys(result).sort(),['deadline','status','ticket']);
+  assert.equal(result.status,200);assert.equal(result.deadline,now+60000);
+  return {token:'A',ticket:result.ticket};
+ };
+ for(const product of ids){
+  const key=await prepare(product);
+  assert.equal((await second.redeem({...key,token:'B'})).status,403);
+  const responses=await Promise.all([client.redeem(key),second.redeem(key)]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[200,403]);
+  assert.equal(responses.find(r=>r.status===200).bytes.toString(),'fixture');
+ }
+ assert.equal(reads,11);
+ const expired=await prepare();now+=60000;
+ assert.equal((await client.redeem(expired)).status,403);assert.equal(reads,11);
+ const changed=await prepare();
+ store.putResource({id:'guide',productId:'web',title:'Guide',version:'v2',objectKey:'private/web.zip',active:true});
+ assert.equal((await second.redeem(changed)).status,403);assert.equal(reads,11);
+ hook=()=>{identity='B';};
+ assert.equal((await client.redeem(await prepare())).status,403);identity='A';
+ hook=()=>{throw Error('private');};
+ const failed=await prepare();
+ assert.deepEqual(await client.redeem(failed),{status:503,code:'service_unavailable'});
+ assert.equal((await client.redeem(failed)).status,403);
+ hook=()=>{now+=60000;};
+ assert.equal((await client.redeem(await prepare())).status,403);
+ const outstanding=await prepare();
  onSign=async()=>{assert.equal((await send({eventId:'R1',status:'refunded',refundedMinor:1100})).code,'revoke');};
  const revoked=await library.download({product:'web',resourceId:'guide',token:'A'});
  assert.equal(revoked.status,403);assert.equal(revoked.url,undefined);
+ const priorReads=reads;
+ assert.equal((await second.redeem(outstanding)).status,403);assert.equal(reads,priorReads);
  assert.equal((await send({eventId:'late'})).code,'terminal');
  for(const product of ids)assert.equal(observer.readPurchase('A',product),null);
  for(const key of ['O2','O3']){
@@ -68,9 +105,10 @@ async function run(){
  assert.equal(observer.readPurchase('A','web').order.id,'O3');
  assert.equal((await send({orderId:'O3',paymentRef:'wrong',eventId:'P3',refundedMinor:1})).code,'mismatch');
  assert.equal(observer.readPurchase('A','web').order.id,'O3');
- assert.equal((await send({orderId:'O3',paymentRef:'O3',eventId:'P3',refundedMinor:1})).code,'revoke');
+ hook=async()=>assert.equal((await send({orderId:'O3',paymentRef:'O3',eventId:'P3',refundedMinor:1})).code,'revoke');
+ assert.deepEqual(await client.redeem(await prepare()),{status:403,code:'access_denied'});
  assert.equal(observer.readPurchase('A','web'),null);
  assert.equal((await send({orderId:'O3',paymentRef:'O3',eventId:'late3'})).code,'terminal');
- console.log('SQLite OK — 11 produits, 2 connexions, 16 appels, rollback, réouverture, remboursement pendant livraison et achat indépendant.');
+ console.log('SQLite OK — 11 produits, 2 connexions, 16 appels, rollback, réouverture, remboursement pendant livraison et achat indépendant et retraits uniques sur les onze offres.');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{db?.close();observer?.close();store?.close();rmSync(dir,{recursive:true,force:true});});

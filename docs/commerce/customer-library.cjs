@@ -10,7 +10,7 @@ const error=(status,code)=>({status,code});
 const unavailable=()=>error(503,'service_unavailable');
 const denied=()=>error(403,'access_denied');
 const invalidDeadline=at=>at!==null&&(!Number.isSafeInteger(at)||at<1);
-function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,clock=Date.now}){
+function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,tickets,readPrivate,clock=Date.now}){
  async function inspect(subject,product,token){
   const row=await readPurchase(subject,product);
   if(!row)return denied();
@@ -72,6 +72,56 @@ function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,cl
    }
   });
  }
- return {list,download};
+ // Retrait à usage unique, sans URL directe vers le stockage.
+ async function identify(token){
+  if(typeof token!=='string'||!token.trim()||token.length>8192)return null;
+  const user=await verifyIdentity(token);
+  return user?.anonymous===false&&validId(user.subject)?user.subject:null;
+ }
+ async function prepare({token,product,resourceId}){
+  if(!isProduct(product)||!validId(resourceId))return error(400,'invalid_resource');
+  if(!tickets||typeof readPrivate!=='function')return unavailable();
+  try{
+   const subject=await identify(token);
+   if(!subject)return error(401,'authentication_required');
+   const row=await inspect(subject,product,token);
+   if(row.status!==200)return row;
+   const file=row.files.find(f=>f.id===resourceId);
+   if(!file)return denied();
+   const deadline=Math.min(clock()+60000,file.expiresAt??Infinity);
+   const ticket=await tickets.issue({subject,product,resourceId,orderId:row.orderId,
+    version:file.version,objectKey:file.objectKey,deadline});
+   if(!validId(ticket))return unavailable();
+   return {status:200,ticket,deadline};
+  }catch{return unavailable();}
+ }
+ async function redeem({token,ticket}){
+  if(!validId(ticket))return error(400,'invalid_ticket');
+  try{
+   const subject=await identify(token);
+   if(!subject)return error(401,'authentication_required');
+   // Consommation atomique avant lecture, même si le stockage échoue.
+   const proof=await tickets.take(ticket,subject);
+   if(!proof||proof.subject!==subject||!isProduct(proof.product)||invalidDeadline(proof.deadline)||!proof.deadline)return denied();
+   async function check(){
+    const row=await inspect(subject,proof.product,token);
+    if(row.status!==200)return row;
+    const file=row.files.find(f=>f.id===proof.resourceId);
+    const now=clock();
+    if(!Number.isSafeInteger(now)||now<1||now>=proof.deadline||!file||
+       row.orderId!==proof.orderId||file.version!==proof.version||file.objectKey!==proof.objectKey)return denied();
+    return {status:200};
+   }
+   const before=await check();
+   if(before.status!==200)return before;
+   const bytes=await readPrivate({objectKey:proof.objectKey,version:proof.version,maxBytes:8388608});
+   if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>8388608)return unavailable();
+   if(await identify(token)!==subject)return denied();
+   const after=await check();
+   if(after.status!==200)return after;
+   return {status:200,bytes};
+  }catch{return unavailable();}
+ }
+ return {list,download,prepare,redeem};
 }
 module.exports={createLibrary};

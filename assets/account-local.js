@@ -29,6 +29,30 @@
     link.setAttribute('aria-label',label+' — '+product.title);
     item.append(link);
    }
+   const deep=window.TESTIA_DEEP?.[id];
+   const resources=[];
+   for(const kind of ['demo','secondary','practice']){
+    const href=deep?.[kind],label=deep?.[kind+'Label'];
+    if(typeof label!=='string'||typeof href!=='string'||!/^\.\/univers\/[a-z0-9/-]+\.html(?:#[a-z0-9-]+)?$/.test(href))continue;
+    resources.push([href,label]);
+   }
+   if(product.type==='formations'&&deep?.practice&&resources.some(([href])=>href===deep.practice)){
+    const section=deep.practice.split('#')[1];
+    if(section)resources.push(['./univers/formations/ressources/evaluation-transfert.html#'+section,'Tester mes acquis']);
+   }
+   if(resources.length){
+    const details=document.createElement('details'),caption=document.createElement('summary');
+    caption.textContent='Exercices gratuits ('+resources.length+')';
+    details.append(caption);
+    const description=document.createElement('p');
+    description.textContent=product.short;details.append(description);
+    for(const [href,label] of resources){
+     const link=document.createElement('a');
+     link.href=href;link.textContent=label;link.className='selection-link';
+     link.setAttribute('aria-label',label+' — '+product.title);details.append(link);
+    }
+    item.append(details);
+   }
    list.append(item);
   }
   const n=list.children.length;
