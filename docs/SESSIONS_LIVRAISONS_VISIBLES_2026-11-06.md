@@ -222,3 +222,10 @@ Contrôles : `node tests/catalogue-actions.cjs` puis `node scripts/verify-releas
 - [x] Tester hors production un retrait lié à la personne, à la commande et à la version du fichier. Consommer la référence une seule fois dans SQLite, pour 60 secondes maximum. Vérifier les droits avant et après lecture et refuser le rejeu, même après une erreur de stockage.
 - [x] Conserver la fermeture du compte et vérifier que les deux modules privés restent inaccessibles publiquement.
 - [ ] Choisir la stratégie de livraison pour la production. Le prototype prepare/redeem exige un stockage serveur qui borne la lecture à 8 Mio par fichier. Il reste à dimensionner les fichiers réels et à vérifier les échecs avec les prestataires définitifs. Ne pas exposer l’ancien chemin download si la révocation immédiate est requise.
+
+## 30 décembre 2026 — Progression locale et lecture des fichiers
+
+- [x] Cocher ou décocher les 21 exercices, afficher la progression des favoris et proposer le prochain exercice dans l’ordre de sélection. Les coches sont indépendantes des droits privés.
+- [x] Tester la reprise après rechargement et la synchronisation entre deux onglets Chromium sur quatre largeurs. Vérifier le refus de stockage en simulation Node.
+- [x] Accepter les flux privés de taille déclarée dans le banc de test, vérifier leur version et leur clé, limiter le contenu à 8 Mio, interrompre la lecture à échéance et refuser le rejeu en cas d’échec.
+- [ ] Vérifier la progression sur appareils physiques. Tester le fournisseur de stockage réel avec annulation effective et limites de mémoire avant ouverture.

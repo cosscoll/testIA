@@ -82,3 +82,11 @@ Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement, 
 [568dd18](https://github.com/cosscoll/testIA/commit/568dd18f6cdfebc3ecf76a49436c5eb12ffff7e6) déployé. Les favoris de compte.html donnent accès à 21 exercices gratuits. Les 15 pages de destination répondent HTTP 200. Les 11 panneaux et leurs liens ont été contrôlés dans Chromium local sur quatre largeurs. Les 15 suites Node ciblées passent.
 
 Le banc SQLite et la bibliothèque hors production testent un retrait unique sans lien direct de stockage. Deux connexions concurrentes, identité différente, expiration, changement de version, panne de stockage, remboursement avant ou pendant la lecture et rejeu ont été vérifiés avec des données fictives. Le retrait ne peut pas effacer une copie déjà reçue. Aucune transaction commerciale ni livraison privée réelle. GET /api/account reste à 503 et les deux modules de référence à 404.
+
+## 30 décembre 2026 — Reprendre au prochain exercice
+
+[db24297](https://github.com/cosscoll/testIA/commit/db24297b367428aa91cb321453bc176b12eb16ab) déployé. Mes ateliers enregistre uniquement les coches de progression par adresse d’exercice dans le navigateur. Les retirer des favoris ne les efface pas. Le prochain exercice et les compteurs suivent les modifications locales. En cas de refus d’écriture, la page signale le passage en mémoire temporaire.
+
+Les 15 suites Node ciblées passent. tests/account-progress.py valide les 21 exercices, la reprise et les deux onglets à 320, 390, 844 et 1 366 px dans Chromium local. HTML et JS comparés au site. API compte fermée à 503, module de livraison et test navigateur à 404.
+
+Hors production, le retrait accepte un flux de taille déclarée ou le tampon historique. Les essais couvrent un contenu tronqué, une erreur en cours de lecture, un dépassement de taille, une version ou clé différente, la limite de 8 Mio et un stockage sans réponse. Seul un adaptateur respectant le signal d’arrêt et la limite en amont peut garantir la maîtrise de ses propres ressources. Aucun fournisseur réel connecté.
