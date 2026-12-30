@@ -10,6 +10,36 @@ const error=(status,code)=>({status,code});
 const unavailable=()=>error(503,'service_unavailable');
 const denied=()=>error(403,'access_denied');
 const invalidDeadline=at=>at!==null&&(!Number.isSafeInteger(at)||at<1);
+// L’adaptateur de flux fournit une taille connue et honore le signal d’arrêt.
+const maxBytes=8*1024*1024;
+async function boundedRead(readPrivate,proof,clock){
+ const remaining=proof.deadline-clock();
+ if(!Number.isSafeInteger(remaining)||remaining<=0||remaining>60000)return null;
+ const controller=new AbortController();
+ const {signal}=controller;
+ let timer;
+ const timeout=new Promise(resolve=>{
+  timer=setTimeout(()=>{controller.abort();resolve(null);},remaining);
+ });
+ async function collect(){
+  const source=await readPrivate({objectKey:proof.objectKey,version:proof.version,maxBytes,signal});
+  if(signal.aborted)return null;
+  if(Buffer.isBuffer(source))return source.length&&source.length<=maxBytes?source:null;
+  if(!Number.isSafeInteger(source?.size)||source.size<1||source.size>maxBytes||
+     source.version!==proof.version||source.objectKey!==proof.objectKey||
+     typeof source.stream?.[Symbol.asyncIterator]!=='function')return null;
+  const bytes=Buffer.alloc(source.size);
+  let offset=0;
+  for await(const chunk of source.stream){
+   if(signal.aborted||clock()>=proof.deadline||!Buffer.isBuffer(chunk)||
+      !chunk.length||offset+chunk.length>bytes.length)return null;
+   chunk.copy(bytes,offset);offset+=chunk.length;
+  }
+  return offset===bytes.length?bytes:null;
+ }
+ try{return await Promise.race([collect(),timeout]);}
+ finally{clearTimeout(timer);controller.abort();}
+}
 function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,tickets,readPrivate,clock=Date.now}){
  async function inspect(subject,product,token){
   const row=await readPurchase(subject,product);
@@ -114,8 +144,8 @@ function createLibrary({verifyIdentity,readPurchase,signPrivate,storageOrigin,ti
    }
    const before=await check();
    if(before.status!==200)return before;
-   const bytes=await readPrivate({objectKey:proof.objectKey,version:proof.version,maxBytes:8388608});
-   if(!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>8388608)return unavailable();
+   const bytes=await boundedRead(readPrivate,proof,clock);
+   if(!bytes)return clock()>=proof.deadline?denied():unavailable();
    if(await identify(token)!==subject)return denied();
    const after=await check();
    if(after.status!==200)return after;

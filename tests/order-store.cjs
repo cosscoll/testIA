@@ -89,6 +89,47 @@ async function run(){
  assert.equal((await client.redeem(failed)).status,403);
  hook=()=>{now+=60000;};
  assert.equal((await client.redeem(await prepare())).status,403);
+ // Une lecture interrompue ne livre jamais de contenu partiel.
+ let streamClosed=false,aborted=false;
+ async function tryStream(chunks,patch={},size=4){
+  streamClosed=false;aborted=false;
+  const delivery=createLibrary({verifyIdentity:async subject=>({subject,anonymous:false}),
+   readPurchase:observer.readPurchase,tickets:observer.tickets,clock:()=>now,
+   readPrivate:async ({objectKey,version,signal,maxBytes})=>{
+    assert.equal(maxBytes,8388608);signal.addEventListener('abort',()=>{aborted=true;});
+    return {objectKey,version,size,stream:(async function*(){
+     try{for(const chunk of chunks){if(chunk instanceof Error)throw chunk;yield chunk;}}
+     finally{streamClosed=true;}
+    })(),...patch};
+   }});
+  const key=await prepare();
+  const result=await delivery.redeem(key);
+  assert.ok(aborted);
+  assert.equal((await delivery.redeem(key)).status,403);
+  return result;
+ }
+ const part=Buffer.from('ab');
+ assert.deepEqual(await tryStream([part,part]),{status:200,bytes:Buffer.from('abab')});
+ for(const chunks of [[part],[part,Buffer.alloc(3)],[part,new Error('private')],['text'],[Buffer.alloc(0)]]){
+  assert.deepEqual(await tryStream(chunks),{status:503,code:'service_unavailable'});
+  assert.ok(streamClosed);
+ }
+ for(const patch of [{size:0},{size:8388609},{version:'v3'},{objectKey:'private/other.zip'}]){
+  assert.equal((await tryStream([part,part],patch)).status,503);assert.equal(streamClosed,false);
+ }
+ const limit=Buffer.alloc(8388608,1);
+ assert.equal((await tryStream([limit],{},limit.length)).bytes.length,limit.length);
+ const hanging=await prepare();
+ now+=59950;
+ let interrupted=false;
+ const slow=createLibrary({verifyIdentity:async subject=>({subject,anonymous:false}),
+  readPurchase:observer.readPurchase,tickets:observer.tickets,clock:()=>now,
+  readPrivate:({signal})=>new Promise(resolve=>signal.addEventListener('abort',()=>{
+   interrupted=true;resolve(Buffer.from('late'));
+  }))});
+ assert.equal((await slow.redeem(hanging)).status,503);
+ assert.equal(interrupted,true);
+ assert.equal((await slow.redeem(hanging)).status,403);
  const outstanding=await prepare();
  onSign=async()=>{assert.equal((await send({eventId:'R1',status:'refunded',refundedMinor:1100})).code,'revoke');};
  const revoked=await library.download({product:'web',resourceId:'guide',token:'A'});
