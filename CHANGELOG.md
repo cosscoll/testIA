@@ -76,3 +76,9 @@ Les 15 suites Node ciblées passent. Sur la page d’accueil servie localement, 
 ## 29 décembre 2026 — Comparaison et recherche de Yahya
 
 [fdce90c](https://github.com/cosscoll/testIA/commit/fdce90c831661bacd0072b6de69a3addbb0b599f) déployé. Deux correspondances affichent désormais les descriptions et les accès directs aux ateliers. La recherche distingue rédaction et automatisation de relances, tient compte des demandes de formation et propose un accès aux brouillons. Aucune transmission des mots-clés au fournisseur. Les 15 suites Node ciblées passent, dont 58 contrôles du conseiller et du contact. Vérifications Chromium locales sur quatre largeurs et comparaison des fichiers JS et CSS sur Vercel réussies.
+
+## 30 décembre 2026 — Exercices des favoris et accès privé expérimental
+
+[568dd18](https://github.com/cosscoll/testIA/commit/568dd18f6cdfebc3ecf76a49436c5eb12ffff7e6) déployé. Les favoris de compte.html donnent accès à 21 exercices gratuits. Les 15 pages de destination répondent HTTP 200. Les 11 panneaux et leurs liens ont été contrôlés dans Chromium local sur quatre largeurs. Les 15 suites Node ciblées passent.
+
+Le banc SQLite et la bibliothèque hors production testent un retrait unique sans lien direct de stockage. Deux connexions concurrentes, identité différente, expiration, changement de version, panne de stockage, remboursement avant ou pendant la lecture et rejeu ont été vérifiés avec des données fictives. Le retrait ne peut pas effacer une copie déjà reçue. Aucune transaction commerciale ni livraison privée réelle. GET /api/account reste à 503 et les deux modules de référence à 404.
